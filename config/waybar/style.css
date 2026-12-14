@@ -52,6 +52,7 @@ button:hover {
 #pulseaudio,
 #memory,
 #idle_inhibitor,
+#custom-notification,
 #tray,
 #submap {
   padding: 0 10px;
@@ -120,8 +121,23 @@ button:hover {
   color: #bf616a;
 }
 
-#idle_inhibitor {
+#idle_inhibitor,
+#custom-notification {
   background-color: #3b4252;
+}
+
+#custom-notification.notification,
+#custom-notification.dnd-notification,
+#custom-notification.inhibited-notification,
+#custom-notification.dnd-inhibited-notification {
+  color: #88c0d0;
+}
+
+#custom-notification.dnd-none,
+#custom-notification.dnd-notification,
+#custom-notification.dnd-inhibited-none,
+#custom-notification.dnd-inhibited-notification {
+  color: #ebcb8b;
 }
 
 #idle_inhibitor.activated {

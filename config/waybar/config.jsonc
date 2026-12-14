@@ -11,6 +11,7 @@
     "group/gpustats",
     "memory",
     "clock#date",
+    "custom/notification",
     "idle_inhibitor",
     "tray"
   ],
@@ -151,6 +152,26 @@
     "format": "{temperatureC}°C",
     "format-critical": "{temperatureC}°C",
     "tooltip-format": "GPU edge {temperatureC}°C"
+  },
+  "custom/notification": {
+    "tooltip": false,
+    "format": "{icon}",
+    "format-icons": {
+      "notification": "\udb84\udd6b",
+      "none": "\udb80\udc9a",
+      "dnd-notification": "\udb80\udc9b",
+      "dnd-none": "\udb80\udc9b",
+      "inhibited-notification": "\udb84\udd6b",
+      "inhibited-none": "\udb80\udc9a",
+      "dnd-inhibited-notification": "\udb80\udc9b",
+      "dnd-inhibited-none": "\udb80\udc9b"
+    },
+    "return-type": "json",
+    "exec-if": "which swaync-client",
+    "exec": "swaync-client -swb",
+    "on-click": "swaync-client -t -sw",
+    "on-click-right": "swaync-client -d -sw",
+    "escape": true
   },
   "idle_inhibitor": {
     "format": "{icon}",

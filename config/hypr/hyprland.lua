@@ -31,7 +31,7 @@ hl.on("hyprland.start", function()
     hl.exec_cmd("awww-daemon --no-cache") -- skip restoring last wallpaper; the script sets a new one
     hl.exec_cmd(wallpaper_script)
     hl.exec_cmd("waybar")
-    hl.exec_cmd("dunst")
+    hl.exec_cmd("swaync") -- i3 keeps dunst
     hl.exec_cmd("nm-applet --indicator")
     hl.exec_cmd("systemctl --user start hyprpolkitagent")
     hl.exec_cmd("hypridle")
@@ -149,6 +149,7 @@ exec(mod .. " + SHIFT + e", "rofi -show powermenu -modi powermenu:~/.config/rofi
 exec(mod .. " + CTRL + l", "hyprlock")
 exec(mod .. " + SHIFT + p", "pwmenu -l rofi -m output-devices")
 exec(mod .. " + SHIFT + w", wallpaper_script)
+exec(mod .. " + SHIFT + n", "swaync-client -t -sw")
 -- TODO: i3 used an xrandr-based rofi screenlayout script, needs a Wayland replacement
 -- exec(mod .. " + z", "rofi -show rofi-screenlayout:~/.config/rofi/scripts/rofi-screenlayout")
 

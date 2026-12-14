@@ -1,0 +1,422 @@
+@define-color bg rgba(46, 52, 64, 0.85); /* like waybar; blurred via backdrop-filter below */
+@define-color pill #3b4252;
+@define-color pill-hover #434c5e;
+@define-color border #4c566a;
+@define-color text #eceff4;
+@define-color text-dim #d8dee9;
+@define-color accent #88c0d0;
+@define-color accent-text #2e3440;
+@define-color time #81a1c1;
+@define-color urgent #bf616a;
+
+* {
+  font-family: "FiraCode Nerd Font Propo";
+  font-size: 13px;
+  text-shadow: none;
+}
+
+notificationwindow,
+blankwindow,
+.blank-window,
+.floating-notifications {
+  background: transparent;
+}
+
+/* Popups: row padding 8 + 10 = 18px from bar/screen edge, i.e. 8px inside the window
+   content edge (gaps_out 8 + border 2), the same gap as between window and screen */
+.floating-notifications {
+  padding: 10px 10px 0 0;
+}
+
+/* Notifications */
+.notification-row {
+  background: none;
+  outline: none;
+}
+
+/* No GTK focus ring around notifications in the control center */
+.notification-row:focus,
+.notification-row:focus-visible,
+.notification-group:focus,
+.notification-group:focus-visible {
+  background: none;
+  outline: none;
+}
+
+.notification-row .notification-background {
+  padding: 8px;
+}
+
+.notification-row .notification-background .notification {
+  background: @bg;
+  border: 1px solid @border;
+  border-radius: 5px;
+  padding: 0;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.4);
+  transition: background 0.15s ease-in-out;
+}
+
+.notification-row .notification-background .notification.critical {
+  border-color: @urgent;
+  border-left: 4px solid @urgent;
+}
+
+.notification-row .notification-background .notification .notification-default-action {
+  padding: 10px;
+  margin: 0;
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  color: @text;
+  border-radius: 5px;
+  transition: background 0.15s ease-in-out;
+}
+
+.notification-row .notification-background .notification .notification-default-action:hover {
+  background: @pill;
+}
+
+.notification-row .notification-background .notification .notification-default-action:not(:only-child) {
+  border-bottom-left-radius: 0;
+  border-bottom-right-radius: 0;
+}
+
+.notification-content {
+  background: transparent;
+  padding: 0;
+}
+
+.notification-content .image {
+  -gtk-icon-filter: none;
+  -gtk-icon-size: 48px;
+  border-radius: 4px;
+  margin: 2px 8px 2px 2px;
+}
+
+.notification-content .app-icon {
+  -gtk-icon-filter: none;
+  -gtk-icon-size: 16px;
+  margin: 4px;
+}
+
+.notification-content .text-box label {
+  filter: none;
+}
+
+.notification-content .text-box .summary {
+  font-weight: bold;
+  color: @text;
+}
+
+.notification-content .text-box .time {
+  font-size: 11px;
+  color: @time;
+  margin-right: 24px;
+}
+
+.notification-content .text-box .body {
+  color: @text-dim;
+}
+
+.notification-content progressbar {
+  margin-top: 4px;
+}
+
+.notification-content .body-image {
+  margin-top: 4px;
+  border-radius: 4px;
+  -gtk-icon-filter: none;
+}
+
+.notification-content .inline-reply {
+  margin-top: 4px;
+}
+
+.notification-content .inline-reply .inline-reply-entry {
+  background: @pill;
+  color: @text;
+  caret-color: @text;
+  border: 1px solid @border;
+  border-radius: 4px;
+}
+
+.notification-content .inline-reply .inline-reply-button {
+  margin-left: 4px;
+  background: @pill;
+  color: @text;
+  border: none;
+  border-radius: 4px;
+}
+
+.notification-content .inline-reply .inline-reply-button:hover {
+  background: @pill-hover;
+}
+
+.notification-content .inline-reply .inline-reply-button:disabled {
+  background: transparent;
+  color: @border;
+}
+
+.notification-alt-actions {
+  background: none;
+  padding: 0 6px 6px 6px;
+}
+
+.notification-action {
+  margin: 0 2px;
+  padding: 0;
+}
+
+.notification-action > button {
+  background: @pill;
+  color: @text;
+  border: none;
+  border-radius: 4px;
+  box-shadow: none;
+  padding: 3px 10px;
+}
+
+.notification-action > button:hover {
+  background: @pill-hover;
+}
+
+.close-button {
+  background: @border;
+  color: @text;
+  border: none;
+  border-radius: 100%;
+  box-shadow: none;
+  padding: 0;
+  margin: 8px 8px 0 0;
+  min-width: 20px;
+  min-height: 20px;
+  transition: background 0.15s ease-in-out;
+}
+
+.close-button:hover {
+  background: @urgent;
+}
+
+/* Grouped notifications */
+.notification-group {
+  transition: opacity 200ms ease-in-out;
+}
+
+.notification-group.collapsed.not-expanded {
+  opacity: 0.4;
+}
+
+.notification-group .notification-group-close-button .close-button {
+  margin: 8px 12px;
+}
+
+.notification-group .notification-group-buttons,
+.notification-group .notification-group-headers {
+  margin: 0 12px;
+  color: @text;
+}
+
+.notification-group .notification-group-headers .notification-group-icon {
+  color: @text;
+  -gtk-icon-size: 24px;
+}
+
+.notification-group .notification-group-headers .notification-group-header {
+  color: @text;
+  font-weight: bold;
+}
+
+.notification-group.collapsed .notification-row .notification {
+  background-color: @bg;
+}
+
+.notification-group.collapsed .notification-row:not(:last-child) .notification-action,
+.notification-group.collapsed .notification-row:not(:last-child) .notification-default-action {
+  opacity: 0;
+}
+
+/* Control center */
+/* Docked sidebar: flush with the screen's right/bottom edge and waybar; only a 2px
+   gradient line on the left, in the focused-window colors (88C0D0 -> B48EAD) */
+.control-center {
+  background: @bg;
+  color: @text;
+  border-style: solid;
+  border-width: 0 0 0 2px;
+  border-image: linear-gradient(to bottom, #88c0d0, #b48ead) 1;
+  border-radius: 0;
+}
+
+.control-center .control-center-list-placeholder {
+  color: @text-dim;
+  opacity: 0.5;
+}
+
+.control-center .control-center-list {
+  background: transparent;
+  margin: 0 8px 0 0; /* swaync already indents the list ~10px on the left */
+}
+
+/* Align notification cards with the widgets above (popups keep their own padding) */
+.control-center .notification-row .notification-background {
+  padding: 4px 0;
+}
+
+.control-center .control-center-list .notification {
+  box-shadow: none;
+  background: @pill;
+}
+
+.control-center .control-center-list .notification .notification-default-action:hover,
+.control-center .control-center-list .notification .notification-action:hover {
+  background: @pill-hover;
+}
+
+/* Widgets */
+.widget {
+  margin: 8px;
+  padding: 0;
+}
+
+/* Title row as a pill, like the waybar modules and the DND row */
+.widget-title {
+  background: @pill;
+  border-radius: 4px;
+  padding: 4px 4px 4px 10px;
+}
+
+.widget-title > label {
+  font-size: 16px;
+  font-weight: bold;
+  color: @text;
+}
+
+.widget-title > button {
+  background: @pill-hover; /* one step lighter than the title pill */
+  color: @text;
+  border: none;
+  border-radius: 4px;
+  box-shadow: none;
+  margin: 0;
+  min-height: 0;
+  padding: 3px 12px;
+}
+
+.widget-title > button:hover {
+  background: @border;
+}
+
+.widget-dnd {
+  background: @pill;
+  border-radius: 4px;
+  padding: 6px 10px;
+}
+
+.widget-dnd > label {
+  color: @text;
+}
+
+.widget-dnd > switch {
+  background: @border;
+  border: none;
+  border-radius: 4px;
+  box-shadow: none;
+}
+
+.widget-dnd > switch:checked {
+  background: @accent;
+}
+
+.widget-dnd > switch slider {
+  background: @text;
+  border: none;
+  border-radius: 4px;
+}
+
+.widget-dnd > switch:checked slider {
+  background: @accent-text;
+}
+
+/* Mpris */
+.widget-mpris {
+  background: @pill;
+  border-radius: 4px;
+  padding: 6px;
+  color: @text;
+}
+
+.widget-mpris .widget-mpris-player {
+  margin: 4px;
+  padding: 0;
+  box-shadow: none;
+}
+
+.widget-mpris .widget-mpris-player .mpris-overlay {
+  padding: 8px;
+  background: transparent;
+}
+
+.widget-mpris .widget-mpris-player .mpris-overlay button {
+  background: transparent;
+  color: @text;
+  border: none;
+  border-radius: 4px;
+  box-shadow: none;
+}
+
+.widget-mpris .widget-mpris-player .mpris-overlay button:hover {
+  background: @pill-hover;
+}
+
+.widget-mpris .widget-mpris-player .mpris-overlay .widget-mpris-album-art {
+  border-radius: 4px;
+  box-shadow: none;
+  -gtk-icon-size: 64px;
+}
+
+.widget-mpris .widget-mpris-player .mpris-overlay .widget-mpris-title {
+  font-weight: bold;
+  font-size: 14px;
+  color: @text;
+}
+
+.widget-mpris .widget-mpris-player .mpris-overlay .widget-mpris-subtitle {
+  color: @text-dim;
+}
+
+/* Volume */
+.widget-volume {
+  background: @pill;
+  border-radius: 4px;
+  padding: 6px 10px;
+  color: @text;
+}
+
+.widget-volume trough {
+  background: @border;
+  border-radius: 4px;
+}
+
+.widget-volume highlight {
+  background: @accent;
+  border-radius: 4px;
+}
+
+.widget-volume slider {
+  background: @text;
+  border-radius: 4px;
+}
+
+.per-app-volume {
+  background: @pill-hover;
+  border-radius: 4px;
+  margin: 8px 0 0 0;
+}
+
+/* Blur: GTK 4.24 tells Hyprland which region to blur (ext-background-effect-v1) and
+   Hyprland trusts that over layer rules, so the region must come from CSS. The radius
+   is ignored; Hyprland uses its own decoration.blur size/passes. */
+.control-center,
+.floating-notifications {
+  backdrop-filter: blur(20px);
+}
