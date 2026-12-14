@@ -1,0 +1,165 @@
+{
+  "layer": "top",
+  "position": "top",
+  "height": 26,
+  "modules-left": ["hyprland/workspaces", "wlr/taskbar", "hyprland/submap"],
+  "modules-center": ["clock#time"],
+  "modules-right": [
+    "bluetooth",
+    "pulseaudio",
+    "group/cpustats",
+    "group/gpustats",
+    "memory",
+    "clock#date",
+    "idle_inhibitor",
+    "tray"
+  ],
+
+  "hyprland/workspaces": {
+    "all-outputs": false,
+    "show-special": false,
+    "format": "{name} {windows}",
+    "format-window-separator": " ",
+    "window-rewrite-default": "",
+    "window-rewrite": {
+      "title<.*[Yy]ou[Tt]ube.*>": "󰗃",
+      "class<[Ff]irefox>": "󰈹",
+      "class<[Ll]ibre[Ww]olf>": "󰖟",
+      "class<[Tt]or [Bb]rowser>": "󰉵",
+      "class<[Aa]lacritty>": "󰆍",
+      "class<[Kk]itty>": "󰆍",
+      "class<floating_term>": "󰆍",
+      "class<floating_term_l>": "󰆍",
+      "class<[Ss]ignal>": "󰭹",
+      "class<[Tt]hunderbird>": "󰇮",
+      "class<[Tt]ea[Mm][Ss]peak.*>": "󰋎",
+      "class<[Dd]iscord>": "󰙯",
+      "class<[Vv]esktop>": "󰙯",
+      "class<dev.zed.Zed>": "󰅩",
+      "class<[Gg]odot.*>": "󰮂",
+      "class<org.gnome.Meld>": "󰅙",
+      "class<draw.io>": "󰕠",
+      "class<org.gnome.Nautilus>": "󰉋",
+      "class<[Pp]cmanfm>": "󰉋",
+      "class<[Dd]oublecmd>": "󰉋",
+      "class<mpv>": "󰐍",
+      "class<vlc>": "󰐍",
+      "class<[Ss]mplayer>": "󰐍",
+      "class<[Oo]bs>": "󰑋",
+      "class<[Ss]hotcut>": "󰿎",
+      "class<[Rr]esolve>": "󰿎",
+      "class<[Aa]udacity>": "󱑽",
+      "class<[Gg]imp.*>": "󰽉",
+      "class<org.inkscape.Inkscape>": "󰫨",
+      "class<[Dd]arktable>": "󰶢",
+      "class<org.gnome.Loupe>": "󰋩",
+      "class<[Vv]iewnior>": "󰋩",
+      "class<md.obsidian.Obsidian>": "󰠮",
+      "class<.*okular>": "󰈦",
+      "class<libreoffice-writer>": "󰈬",
+      "class<libreoffice-calc>": "󰈛",
+      "class<libreoffice-impress>": "󰈧",
+      "class<libreoffice.*>": "󰈙",
+      "class<calibre.*>": "󱉟",
+      "class<com.github.xournalpp.xournalpp>": "󰏰",
+      "class<[Kk]ee[Pp]ass[Xx][Cc]>": "󰌆",
+      "class<(org.qbittorrent.qBittorrent|qbittorrent)>": "󰇚",
+      "class<org.pulseaudio.pavucontrol>": "󰕾",
+      "class<net.lutris.Lutris>": "󰊴",
+      "class<io.github.ilya_zlobintsev.LACT>": "󰢮",
+      "class<[Ss]team>": "󰓓",
+      "class<steam_app_.*>": "󰷣",
+      "class<[Rr]etro[Aa]rch>": "󰺹",
+      "class<dolphin-emu>": "󰊗"
+    }
+  },
+  "wlr/taskbar": {
+    "format": "{icon}",
+    "icon-size": 16,
+    "all-outputs": false,
+    "tooltip-format": "{title}",
+    "on-click": "activate",
+    "on-click-middle": "close"
+  },
+  "hyprland/submap": {
+    "format": "{}"
+  },
+  "clock#time": {
+    "format": "{:%H:%M}",
+    "interval": 30,
+    "tooltip": false
+  },
+  "clock#date": {
+    "format": "{:%d.%m.%y}",
+    "interval": 60,
+    "tooltip": false
+  },
+  "bluetooth": {
+    "format": "󰂯",
+    "format-disabled": "󰂲",
+    "format-off": "󰂲",
+    "format-connected": "󰂱 {device_alias}",
+    "format-connected-battery": "󰂱 {device_alias} {device_battery_percentage}%",
+    "tooltip-format-connected": "{device_enumerate}",
+    "tooltip-format-enumerate-connected": "{device_alias}"
+  },
+  "pulseaudio": {
+    "format": "{icon} {volume}%",
+    "format-muted": "MUTED",
+    "format-icons": {
+      "headphone": "",
+      "headset": "",
+      "default": ["", "", ""]
+    },
+    "on-click-right": "pavucontrol -t 3"
+  },
+  "memory": {
+    "format": "MEM {percentage}%",
+    "interval": 10,
+    "tooltip-format": "RAM {used:0.1f} / {total:0.1f} GiB\nSwap {swapUsed:0.1f} / {swapTotal:0.1f} GiB"
+  },
+  "group/cpustats": {
+    "orientation": "horizontal",
+    "modules": ["cpu", "temperature#cpu"]
+  },
+  "group/gpustats": {
+    "orientation": "horizontal",
+    "modules": ["custom/gpu", "temperature#gpu"]
+  },
+  "cpu": {
+    "format": "CPU {usage}%",
+    "interval": 5,
+    "tooltip": true
+  },
+  "custom/gpu": {
+    "exec": "~/.config/waybar/scripts/gpu.sh",
+    "return-type": "json",
+    "interval": 3
+  },
+  "temperature#cpu": {
+    "hwmon-path-abs": "/sys/devices/pci0000:00/0000:00:18.3/hwmon",
+    "input-filename": "temp1_input",
+    "critical-threshold": 80,
+    "format": "{temperatureC}°C",
+    "format-critical": "{temperatureC}°C",
+    "tooltip-format": "CPU (Tctl) {temperatureC}°C"
+  },
+  "temperature#gpu": {
+    "hwmon-path-abs": "/sys/devices/pci0000:00/0000:00:03.1/0000:07:00.0/0000:08:00.0/0000:09:00.0/hwmon",
+    "input-filename": "temp1_input",
+    "critical-threshold": 90,
+    "format": "{temperatureC}°C",
+    "format-critical": "{temperatureC}°C",
+    "tooltip-format": "GPU edge {temperatureC}°C"
+  },
+  "idle_inhibitor": {
+    "format": "{icon}",
+    "format-icons": {
+      "activated": "󰈈",
+      "deactivated": "󰈉"
+    }
+  },
+  "tray": {
+    "spacing": 6
+  }
+}
