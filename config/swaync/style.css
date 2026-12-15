@@ -18,13 +18,13 @@
 notificationwindow,
 blankwindow,
 .blank-window,
-.floating-notifications {
+.floating-notifications .notification-background {
   background: transparent;
 }
 
 /* Popups: row padding 8 + 10 = 18px from bar/screen edge, i.e. 8px inside the window
    content edge (gaps_out 8 + border 2), the same gap as between window and screen */
-.floating-notifications {
+.floating-notifications .notification-background {
   padding: 10px 10px 0 0;
 }
 
@@ -417,6 +417,16 @@ blankwindow,
    Hyprland trusts that over layer rules, so the region must come from CSS. The radius
    is ignored; Hyprland uses its own decoration.blur size/passes. */
 .control-center,
-.floating-notifications {
+.floating-notifications .notification-background {
   backdrop-filter: blur(20px);
+}
+
+/* The blur region is the row's background box, so popups get no padding there (it would
+   blur a rectangle around each card); the 8px spacing comes from the row margin instead */
+.floating-notifications .notification-row .notification-background {
+  padding: 0;
+}
+
+.floating-notifications .notification-row {
+  margin: 8px;
 }
