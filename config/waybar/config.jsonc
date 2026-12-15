@@ -10,6 +10,7 @@
     "group/cpustats",
     "group/gpustats",
     "memory",
+    "power-profiles-daemon",
     "battery",
     "clock#date",
     "custom/notification",
@@ -147,6 +148,16 @@
     "exec": "~/.config/waybar/scripts/temp.sh gpu",
     "return-type": "json",
     "interval": 10
+  },
+  "power-profiles-daemon": {
+    "format": "{icon}",
+    "format-icons": {
+      "default": "󰾅",
+      "performance": "󰓅",
+      "balanced": "󰾅",
+      "power-saver": "󰌪"
+    },
+    "tooltip-format": "Power profile: {profile}"
   },
   "battery": {
     "states": {

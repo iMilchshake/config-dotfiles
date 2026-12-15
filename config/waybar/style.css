@@ -56,6 +56,7 @@ button:hover {
 #bluetooth,
 #pulseaudio,
 #memory,
+#power-profiles-daemon,
 #battery,
 #idle_inhibitor,
 #custom-notification,
@@ -96,6 +97,18 @@ button:hover {
 
 #memory {
   background-color: #434c5e;
+}
+
+#power-profiles-daemon {
+  background-color: #3b4252;
+}
+
+#power-profiles-daemon.performance {
+  color: #d08770;
+}
+
+#power-profiles-daemon.power-saver {
+  color: #a3be8c;
 }
 
 #battery {
