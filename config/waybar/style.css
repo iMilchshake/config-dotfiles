@@ -32,6 +32,11 @@ button:hover {
   color: #eceff4;
 }
 
+/* The format "{name} {windows}" leaves a trailing space (~8px) when there are no windows */
+#workspaces button.empty {
+  padding-right: 0;
+}
+
 #workspaces button:hover {
   box-shadow: none;
   background: #434c5e;
