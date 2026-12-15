@@ -39,6 +39,8 @@ hl.on("monitor.added", function() hl.exec_cmd(wallpaper_script .. " --missing") 
 hl.env("XCURSOR_SIZE", "24")
 hl.env("HYPRCURSOR_SIZE", "24")
 hl.env("QT_STYLE_OVERRIDE", "kvantum") -- Nord for Qt apps (i3 gets this from ~/.xprofile)
+hl.env("EDITOR", "nvim") -- also from ~/.xprofile in i3; /etc/environment says nano
+hl.env("VISUAL", "nvim")
 hl.env("WALLPAPER_DIR", os.getenv("HOME") .. "/data/images/other/Wallpaper/wallhaven_nord") -- for scripts/*wallpaper*.sh
 
 -----------------------
