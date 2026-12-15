@@ -21,7 +21,7 @@ Wayland setup next to i3 (`config/hypr`, `config/waybar`). Packages on top of th
 ```sh
 pacman -S hyprland hypridle hyprlock hyprpolkitagent waybar awww \
           grim slurp satty wl-clipboard hyprpicker gnome-keyring swaync quickshell \
-          brightnessctl jq playerctl
+          brightnessctl jq playerctl xdg-desktop-portal-hyprland xdg-desktop-portal-gtk
 ```
 
 - `awww`: wallpaper daemon (formerly swww)
@@ -29,6 +29,7 @@ pacman -S hyprland hypridle hyprlock hyprpolkitagent waybar awww \
 - `grim` + `slurp` + `hyprpicker` + `satty`: screenshots (freeze, select, annotate)
 - `hyprpolkitagent`: password prompts for programs that need root
 - `swaync`: notifications + notification center (i3 keeps dunst)
+- `xdg-desktop-portal-hyprland` + `-gtk`: screen sharing, screenshots and file pickers for apps
 - `gnome-keyring`: Secret Service for apps that store passwords (e.g. Eddie)
 
 The config is shared by all machines and detects battery, sensors and GPU. Per-machine scale and monitor layouts are optional in `config/hypr/hosts/<hostname>.lua` (`DOTFILES_HOST` overrides the hostname). Wallpapers are expected in the `WALLPAPER_DIR` set in `hyprland.lua`.
