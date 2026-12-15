@@ -57,5 +57,7 @@
       "label": "Volume",
       "show-per-app": false
     }
-  }
+  },
+  "notification-window-preferred-output": "DP-2",
+  "control-center-preferred-output": "DP-2"
 }
