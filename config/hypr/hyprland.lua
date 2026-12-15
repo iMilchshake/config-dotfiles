@@ -14,10 +14,10 @@ hl.monitor({ output = "DP-2", mode = "1920x1080@165", position = "0x0", scale = 
 hl.monitor({ output = "HDMI-A-1", mode = "preferred", position = "1920x0", scale = "auto" })
 hl.monitor({ output = "HDMI-A-2", disabled = true }) -- TV (couch gaming)
 
-for _, ws in ipairs({ 1, 2, 3, 4 }) do
+for _, ws in ipairs({ 1, 2, 3, 4, 5, 6, 7 }) do
     hl.workspace_rule({ workspace = tostring(ws), monitor = "DP-2" })
 end
-for _, ws in ipairs({ 5, 6, 7, 8, 9, 10 }) do
+for _, ws in ipairs({ 8, 9, 10 }) do
     hl.workspace_rule({ workspace = tostring(ws), monitor = "HDMI-A-1" })
 end
 
