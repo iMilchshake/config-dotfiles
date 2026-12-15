@@ -20,10 +20,11 @@ Wayland setup next to i3 (`config/hypr`, `config/waybar`). Packages on top of th
 
 ```sh
 pacman -S hyprland hypridle hyprlock hyprpolkitagent waybar awww \
-          grim slurp satty wl-clipboard hyprpicker gnome-keyring swaync
+          grim slurp satty wl-clipboard hyprpicker gnome-keyring swaync quickshell
 ```
 
 - `awww`: wallpaper daemon (formerly swww)
+- `quickshell`: wallpaper carousel (`mod+w`)
 - `grim` + `slurp` + `hyprpicker` + `satty`: screenshots (freeze, select, annotate)
 - `hyprpolkitagent`: password prompts for programs that need root
 - `swaync`: notifications + notification center (i3 keeps dunst)

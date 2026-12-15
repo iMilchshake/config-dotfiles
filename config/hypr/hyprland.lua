@@ -4,6 +4,7 @@ local mod              = "SUPER"
 local terminal         = "alacritty"
 local launcher         = "rofi -show"
 local wallpaper_script = "~/.config/hypr/scripts/random-wallpaper.sh"
+local wallpaper_picker = "~/.config/hypr/scripts/wallpaper-picker.sh"
 
 -----------------------------------------
 ---- MACHINE-SPECIFIC (PC) ---------------
@@ -42,6 +43,7 @@ end)
 hl.env("XCURSOR_SIZE", "24")
 hl.env("HYPRCURSOR_SIZE", "24")
 hl.env("QT_STYLE_OVERRIDE", "kvantum") -- Nord for Qt apps (i3 gets this from ~/.xprofile)
+hl.env("WALLPAPER_DIR", os.getenv("HOME") .. "/data/images/other/Wallpaper/wallhaven_nord") -- for scripts/*wallpaper*.sh
 
 -----------------------
 ---- LOOK AND FEEL ----
@@ -149,6 +151,7 @@ exec(mod .. " + SHIFT + e", "rofi -show powermenu -modi powermenu:~/.config/rofi
 exec(mod .. " + CTRL + l", "hyprlock")
 exec(mod .. " + SHIFT + p", "pwmenu -l rofi -m output-devices")
 exec(mod .. " + SHIFT + w", wallpaper_script)
+exec(mod .. " + w", wallpaper_picker) -- carousel (Quickshell)
 exec(mod .. " + SHIFT + n", "swaync-client -t -sw")
 -- TODO: i3 used an xrandr-based rofi screenlayout script, needs a Wayland replacement
 -- exec(mod .. " + z", "rofi -show rofi-screenlayout:~/.config/rofi/scripts/rofi-screenlayout")

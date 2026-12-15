@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Set a random wallpaper on every monitor via awww
-dir="$HOME/data/images/other/Wallpaper/wallhaven_nord"
+dir="${WALLPAPER_DIR:?set in hyprland.lua}"
 
 for _ in {1..20}; do
     awww query &>/dev/null && break
