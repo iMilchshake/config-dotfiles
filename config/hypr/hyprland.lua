@@ -6,21 +6,14 @@ local launcher         = "rofi -show"
 local wallpaper_script = "~/.config/hypr/scripts/random-wallpaper.sh"
 local wallpaper_picker = "~/.config/hypr/scripts/wallpaper-picker.sh"
 
------------------------------------------
----- MACHINE-SPECIFIC (PC) ---------------
------------------------------------------
+--------------------------
+---- HOST AND LAYOUTS ----
+--------------------------
 
--- Verify names with `hyprctl monitors` (i3 used DP-2/HDMI-1)
-hl.monitor({ output = "DP-2", mode = "1920x1080@165", position = "0x0", scale = "auto" })
-hl.monitor({ output = "HDMI-A-1", mode = "preferred", position = "1920x0", scale = "auto" })
-hl.monitor({ output = "HDMI-A-2", disabled = true }) -- TV (couch gaming)
-
-for _, ws in ipairs({ 1, 2, 3, 4, 5, 6, 7 }) do
-    hl.workspace_rule({ workspace = tostring(ws), monitor = "DP-2" })
-end
-for _, ws in ipairs({ 8, 9, 10 }) do
-    hl.workspace_rule({ workspace = tostring(ws), monitor = "HDMI-A-1" })
-end
+-- dofile with an absolute path: package.path does not cover the config dir
+local hypr_dir = os.getenv("HOME") .. "/.config/hypr/"
+local layouts = dofile(hypr_dir .. "lib/layouts.lua")
+local reapply_layout = layouts.setup(layouts.load_host(hypr_dir .. "hosts/"))
 
 -----------------
 ---- STARTUP ----
@@ -32,13 +25,16 @@ hl.on("hyprland.start", function()
     hl.exec_cmd("awww-daemon --no-cache") -- skip restoring last wallpaper; the script sets a new one
     hl.exec_cmd(wallpaper_script)
     hl.exec_cmd("waybar")
-    hl.exec_cmd("swaync") -- i3 keeps dunst
+    hl.exec_cmd("~/.config/hypr/scripts/swaync-output.sh start") -- i3 keeps dunst
     hl.exec_cmd("nm-applet --indicator")
     hl.exec_cmd("systemctl --user start hyprpolkitagent")
     hl.exec_cmd("hypridle")
     hl.dispatch(hl.dsp.focus({ workspace = "1" })) -- start on main monitor
     -- hl.exec_cmd("wl-paste --watch cliphist store")
 end)
+
+-- Screens turned on by a layout switch come up black
+hl.on("monitor.added", function() hl.exec_cmd(wallpaper_script .. " --missing") end)
 
 hl.env("XCURSOR_SIZE", "24")
 hl.env("HYPRCURSOR_SIZE", "24")
@@ -86,6 +82,7 @@ hl.config({
         focus_on_activate       = false,
     },
     cursor     = { no_warps = true },
+    xwayland   = { force_zero_scaling = true }, -- no blurry X11 apps on scaled monitors
 })
 
 -- Animations: short and snappy (speed is in 100ms units)
@@ -116,8 +113,26 @@ hl.config({
         follow_mouse  = 0, -- click to focus
         accel_profile = "flat",
         sensitivity   = 0,
+        touchpad      = {
+            natural_scroll       = true,
+            tap_to_click         = true,
+            disable_while_typing = true,
+        },
     },
 })
+
+-- Touchpads get adaptive accel; the global flat profile stays for mice
+local devices = io.open("/proc/bus/input/devices")
+if devices then
+    for name in devices:read("a"):gmatch('N: Name="([^"]*)"') do
+        if name:lower():find("touchpad", 1, true) then
+            hl.device({ name = (name:lower():gsub(" ", "-")), accel_profile = "adaptive" })
+        end
+    end
+    devices:close()
+end
+
+hl.gesture({ fingers = 3, direction = "horizontal", action = "workspace" })
 
 ---------------------
 ---- KEYBINDINGS ----
@@ -142,6 +157,10 @@ hl.bind("XF86AudioPause", hl.dsp.exec_cmd("playerctl play-pause"), { locked = tr
 hl.bind("XF86AudioNext", hl.dsp.exec_cmd("playerctl next"), { locked = true })
 hl.bind("XF86AudioPrev", hl.dsp.exec_cmd("playerctl previous"), { locked = true })
 
+-- Lid: closing keeps the selected layout; the panel only goes off when another screen is enabled
+hl.bind("switch:on:Lid Switch", layouts.disable_internal, { locked = true })
+hl.bind("switch:off:Lid Switch", reapply_layout, { locked = true })
+
 -- Programs
 exec(mod .. " + Return", terminal)
 exec(mod .. " + SHIFT + Return", terminal)
@@ -149,12 +168,11 @@ exec(mod .. " + d", launcher)
 exec(mod .. " + SHIFT + d", "~/.config/rofi/scripts/custom_menu.sh")
 exec(mod .. " + SHIFT + e", "rofi -show powermenu -modi powermenu:~/.config/rofi/scripts/rofi-power-menu.sh")
 exec(mod .. " + CTRL + l", "hyprlock")
-exec(mod .. " + SHIFT + p", "pwmenu -l rofi -m output-devices")
+exec(mod .. " + SHIFT + a", "pwmenu -l rofi -m output-devices")
 exec(mod .. " + SHIFT + w", wallpaper_script)
 exec(mod .. " + w", wallpaper_picker) -- carousel (Quickshell)
+exec(mod .. " + p", "~/.config/hypr/scripts/display-menu.sh") -- project menu (Quickshell)
 exec(mod .. " + SHIFT + n", "swaync-client -t -sw")
--- TODO: i3 used an xrandr-based rofi screenlayout script, needs a Wayland replacement
--- exec(mod .. " + z", "rofi -show rofi-screenlayout:~/.config/rofi/scripts/rofi-screenlayout")
 
 -- Screenshots: freeze screen (hyprpicker), select area (slurp), capture (grim); annotate in satty or copy straight away
 exec(mod .. " + CTRL + SHIFT + s",
@@ -163,7 +181,7 @@ exec(mod .. " + SHIFT + s", [[hyprpicker -r -z & sleep 0.1; grim -g "$(slurp -d)
 
 -- exec(mod .. " + c", "cliphist list | rofi -dmenu | cliphist decode | wl-copy")
 
-floating_tui(mod .. " + p", "floating_term", "ncpamixer -t o")
+floating_tui(mod .. " + a", "floating_term", "ncpamixer -t o")
 floating_tui(mod .. " + t", "floating_term_l", "btop")
 floating_tui(mod .. " + b", "floating_term", "bluetuith")
 floating_tui(mod .. " + g", "floating_term_l", "glances")
@@ -182,7 +200,7 @@ end)
 hl.bind(mod .. " + v", hl.dsp.layout("preselect d"))
 -- Approximation of i3 `layout toggle split`
 hl.bind(mod .. " + e", hl.dsp.layout("togglesplit"))
--- mod+w / mod+s / mod+a (tabbed, stacking, focus parent) have no equivalent
+-- i3 tabbed, stacking and focus parent layouts have no equivalent
 
 -- Scratchpad
 -- i3-style scratchpad: mod+Shift+x sends a window there as a centred float;
@@ -194,8 +212,12 @@ hl.bind(mod .. " + SHIFT + x", function()
         hl.dispatch(hl.dsp.window.float({ action = "unset" }))
         hl.dispatch(hl.dsp.window.move({ workspace = hl.get_active_workspace(), follow = true }))
     else
+        local m = w.monitor -- logical size, to match the 75% x 80% float rule
         hl.dispatch(hl.dsp.window.float({ action = "set" }))
-        hl.dispatch(hl.dsp.window.resize({ x = 1436, y = 864 }))
+        hl.dispatch(hl.dsp.window.resize({
+            x = math.floor(m.width / m.scale * 0.75 + 0.5),
+            y = math.floor(m.height / m.scale * 0.8 + 0.5),
+        }))
         hl.dispatch(hl.dsp.window.center({}))
         hl.dispatch(hl.dsp.window.move({ workspace = "special:scratchpad", follow = false }))
     end
@@ -260,7 +282,7 @@ hl.window_rule({
     name   = "floating-term-l",
     match  = { class = "^floating_term_l$" },
     float  = true,
-    size   = "1436 864",
+    size   = "monitor_w*0.75 monitor_h*0.8",
     center = true,
 })
 hl.window_rule({ name = "volume-control", match = { title = "^Volume Control$" }, float = true })

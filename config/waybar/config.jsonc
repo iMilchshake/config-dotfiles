@@ -2,7 +2,7 @@
   "layer": "top",
   "position": "top",
   "height": 26,
-  "modules-left": ["hyprland/workspaces", "wlr/taskbar", "hyprland/submap"],
+  "modules-left": ["hyprland/workspaces", "hyprland/submap"],
   "modules-center": ["clock#time"],
   "modules-right": [
     "bluetooth",
@@ -10,6 +10,7 @@
     "group/cpustats",
     "group/gpustats",
     "memory",
+    "battery",
     "clock#date",
     "custom/notification",
     "idle_inhibitor",
@@ -121,11 +122,11 @@
   },
   "group/cpustats": {
     "orientation": "horizontal",
-    "modules": ["cpu", "temperature#cpu"]
+    "modules": ["cpu", "custom/cputemp"]
   },
   "group/gpustats": {
     "orientation": "horizontal",
-    "modules": ["custom/gpu", "temperature#gpu"]
+    "modules": ["custom/gpu", "custom/gputemp"]
   },
   "cpu": {
     "format": "CPU {usage}%",
@@ -137,21 +138,37 @@
     "return-type": "json",
     "interval": 3
   },
-  "temperature#cpu": {
-    "hwmon-path-abs": "/sys/devices/pci0000:00/0000:00:18.3/hwmon",
-    "input-filename": "temp1_input",
-    "critical-threshold": 80,
-    "format": "{temperatureC}°C",
-    "format-critical": "{temperatureC}°C",
-    "tooltip-format": "CPU (Tctl) {temperatureC}°C"
+  "custom/cputemp": {
+    "exec": "~/.config/waybar/scripts/temp.sh cpu",
+    "return-type": "json",
+    "interval": 10
   },
-  "temperature#gpu": {
-    "hwmon-path-abs": "/sys/devices/pci0000:00/0000:00:03.1/0000:07:00.0/0000:08:00.0/0000:09:00.0/hwmon",
-    "input-filename": "temp1_input",
-    "critical-threshold": 90,
-    "format": "{temperatureC}°C",
-    "format-critical": "{temperatureC}°C",
-    "tooltip-format": "GPU edge {temperatureC}°C"
+  "custom/gputemp": {
+    "exec": "~/.config/waybar/scripts/temp.sh gpu",
+    "return-type": "json",
+    "interval": 10
+  },
+  "battery": {
+    "states": {
+      "warning": 25,
+      "critical": 10
+    },
+    "format": "{icon} {capacity}%",
+    "format-charging": "󰂄 {capacity}%",
+    "format-plugged": "󰚥 {capacity}%",
+    "format-icons": [
+      "󰁺",
+      "󰁻",
+      "󰁼",
+      "󰁽",
+      "󰁾",
+      "󰁿",
+      "󰂀",
+      "󰂁",
+      "󰂂",
+      "󰁹"
+    ],
+    "tooltip-format": "{timeTo}"
   },
   "custom/notification": {
     "tooltip": false,

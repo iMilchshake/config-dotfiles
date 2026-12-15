@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
-# Prints AMD GPU load and VRAM as Waybar JSON.
+# Prints AMD GPU load and VRAM as Waybar JSON; empty text hides the module without one.
 set -u
 
 busy_file=$(ls /sys/class/drm/card*/device/gpu_busy_percent 2>/dev/null | head -n1)
 if [ -z "$busy_file" ]; then
-  echo '{"text":"GPU ?","tooltip":"no amdgpu device"}'
+  echo '{"text":""}'
   exit 0
 fi
 

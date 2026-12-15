@@ -56,6 +56,7 @@ button:hover {
 #bluetooth,
 #pulseaudio,
 #memory,
+#battery,
 #idle_inhibitor,
 #custom-notification,
 #tray,
@@ -97,17 +98,48 @@ button:hover {
   background-color: #434c5e;
 }
 
-#cpustats,
-#gpustats {
+#battery {
+  background-color: #3b4252;
+}
+
+#battery.warning {
+  color: #ebcb8b;
+}
+
+#battery.critical {
+  color: #bf616a;
+}
+
+#cpustats {
   margin: 3px 2px;
   border-radius: 4px;
   background-color: #3b4252;
   color: #eceff4;
 }
 
-#cpu,
+/* The GPU pill is drawn by its children so a hidden GPU leaves nothing behind */
+#gpustats {
+  margin: 0;
+}
+
 #custom-gpu,
-#temperature {
+#custom-gputemp {
+  background-color: #3b4252;
+  color: #eceff4;
+}
+
+#custom-gpu {
+  margin: 3px 0 3px 2px;
+  border-radius: 4px 0 0 4px;
+}
+
+#custom-gputemp {
+  margin: 3px 2px 3px 0;
+  border-radius: 0 4px 4px 0;
+}
+
+#cpu,
+#custom-cputemp {
   margin: 0;
   background-color: transparent;
   color: #eceff4;
@@ -118,11 +150,13 @@ button:hover {
   padding: 0 4px 0 10px;
 }
 
-#temperature {
+#custom-cputemp,
+#custom-gputemp {
   padding: 0 10px 0 4px;
 }
 
-#temperature.critical {
+#custom-cputemp.critical,
+#custom-gputemp.critical {
   color: #bf616a;
 }
 
