@@ -79,7 +79,7 @@ hl.config({
     dwindle    = { preserve_split = true, force_split = 2 }, -- new windows always right/below (0 = follow mouse)
     misc       = {
         force_default_wallpaper = 0,
-        vrr                     = 1, -- always on (DP-2 only; the BenQ has none). Use 2 = fullscreen only if the desktop flickers
+        vrr                     = 0, -- off: VRR caused heavy ghosting on DP-2
         disable_hyprland_logo   = true,
         focus_on_activate       = false,
     },
@@ -268,7 +268,7 @@ hl.window_rule({ name = "steam-main", match = { class = "^steam$", title = "^Ste
 hl.window_rule({ name = "godot-game", match = { class = "^Godot_Engine$" }, float = true })
 hl.window_rule({ name = "godot-editor", match = { class = "^Godot_Editor$" }, tile = true })
 
--- Tearing (no vsync) only for explicitly listed apps; everything else uses VRR.
+-- Tearing (no vsync) only for explicitly listed apps; everything else stays vsynced.
 -- Only applies while the app is fullscreen and alone on its monitor; turn vsync off in-game too.
 hl.window_rule({ name = "allow-tearing", match = { class = "^([Dd][Dd][Nn]et|T_Client)$" }, immediate = true })
 hl.window_rule({ name = "satty", match = { class = "^com.gabm.satty$" }, float = true })
