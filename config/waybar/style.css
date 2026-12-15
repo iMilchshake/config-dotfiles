@@ -8,6 +8,7 @@
 window#waybar {
   background-color: rgba(46, 52, 64, 0.85);
   color: #eceff4;
+  border-radius: 0; /* the GTK theme rounds the top corners */
 }
 
 button {

@@ -100,11 +100,11 @@ hl.animation({ leaf = "layers", enabled = true, speed = 2, bezier = "snappy", st
 hl.layer_rule({ match = { namespace = "waybar" }, blur = true })
 hl.layer_rule({ match = { namespace = "rofi" }, blur = true, ignore_alpha = 0.5 })
 
--- Smart gaps and borders: none with a single tiled window
+-- Smart gaps, borders and rounding: none with a single tiled window
 hl.workspace_rule({ workspace = "w[tv1]", gaps_out = 0, gaps_in = 0 })
 hl.workspace_rule({ workspace = "f[1]", gaps_out = 0, gaps_in = 0 })
-hl.window_rule({ name = "no-border-wtv1", match = { float = false, workspace = "w[tv1]" }, border_size = 0 })
-hl.window_rule({ name = "no-border-f1", match = { float = false, workspace = "f[1]" }, border_size = 0 })
+hl.window_rule({ name = "no-border-wtv1", match = { float = false, workspace = "w[tv1]" }, border_size = 0, rounding = 0 })
+hl.window_rule({ name = "no-border-f1", match = { float = false, workspace = "f[1]" }, border_size = 0, rounding = 0 })
 
 ---------------
 ---- INPUT ----
