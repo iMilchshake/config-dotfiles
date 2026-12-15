@@ -13,7 +13,8 @@ local wallpaper_picker = "~/.config/hypr/scripts/wallpaper-picker.sh"
 -- dofile with an absolute path: package.path does not cover the config dir
 local hypr_dir = os.getenv("HOME") .. "/.config/hypr/"
 local layouts = dofile(hypr_dir .. "lib/layouts.lua")
-local reapply_layout = layouts.setup(layouts.load_host(hypr_dir .. "hosts/"))
+local host = layouts.load_host(hypr_dir .. "hosts/")
+local reapply_layout = layouts.setup(host)
 
 -----------------
 ---- STARTUP ----
@@ -41,7 +42,7 @@ hl.env("HYPRCURSOR_SIZE", "24")
 hl.env("QT_STYLE_OVERRIDE", "kvantum") -- Nord for Qt apps (i3 gets this from ~/.xprofile)
 hl.env("EDITOR", "nvim") -- also from ~/.xprofile in i3; /etc/environment says nano
 hl.env("VISUAL", "nvim")
-hl.env("WALLPAPER_DIR", os.getenv("HOME") .. "/data/images/other/Wallpaper/wallhaven_nord") -- for scripts/*wallpaper*.sh
+hl.env("WALLPAPER_DIR", host.wallpaper_dir or os.getenv("HOME") .. "/data/images/other/Wallpaper/wallhaven_nord") -- for scripts/*wallpaper*.sh
 
 -----------------------
 ---- LOOK AND FEEL ----
