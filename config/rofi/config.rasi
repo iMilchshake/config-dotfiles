@@ -154,10 +154,12 @@ configuration {
       directories-first: true;
       sorting-method:    "name";
   }
-  modi: "combi";
-  combi-modi: [drun, run, window, ssh];  
+  /* run (all commands in PATH) is its own mode, in combi it duplicates the apps; ctrl+tab switches */
+  modi: "combi,run";
+  combi-modi: [drun, window, ssh];
+  drun-display-format: "{name}";
 
-  font: "Cousine Nerd 13";
+  font: "FiraCode Nerd Font Propo 11";
   line-margin: 3; 
 
   /* display-ssh:    """; */
@@ -181,5 +183,5 @@ listview {
 }
 
 window {
-	width: 600px;
+	width: 480px;
 }
