@@ -44,6 +44,9 @@ hl.env("EDITOR", "nvim") -- also from ~/.xprofile in i3; /etc/environment says n
 hl.env("VISUAL", "nvim")
 hl.env("WALLPAPER_DIR", host.wallpaper_dir or os.getenv("HOME") .. "/data/images/other/Wallpaper/wallhaven_nord") -- for scripts/*wallpaper*.sh
 
+local max_volume = host.max_volume or "1.5" -- 1.0 = 100%
+hl.env("MAX_VOLUME", max_volume) -- for scrolling in waybar
+
 -----------------------
 ---- LOOK AND FEEL ----
 -----------------------
@@ -149,7 +152,7 @@ end
 
 -- Media keys
 local locked_repeat = { locked = true, repeating = true }
-hl.bind("XF86AudioRaiseVolume", hl.dsp.exec_cmd("pactl set-sink-volume @DEFAULT_SINK@ +5%"), locked_repeat)
+hl.bind("XF86AudioRaiseVolume", hl.dsp.exec_cmd("wpctl set-volume -l " .. max_volume .. " @DEFAULT_AUDIO_SINK@ 5%+"), locked_repeat)
 hl.bind("XF86AudioLowerVolume", hl.dsp.exec_cmd("pactl set-sink-volume @DEFAULT_SINK@ -5%"), locked_repeat)
 hl.bind("XF86AudioMute", hl.dsp.exec_cmd("pactl set-sink-mute @DEFAULT_SINK@ toggle"), { locked = true })
 hl.bind("XF86AudioMicMute", hl.dsp.exec_cmd("pactl set-source-mute @DEFAULT_SOURCE@ toggle"), { locked = true })

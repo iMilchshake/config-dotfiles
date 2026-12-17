@@ -34,4 +34,4 @@ pacman -S hyprland hypridle hyprlock hyprpolkitagent waybar awww \
 - `power-profiles-daemon`: power profile switcher in waybar
 - `gnome-keyring`: Secret Service for apps that store passwords (e.g. Eddie)
 
-The config is shared by all machines and detects battery, sensors and GPU. Per-machine scale and monitor layouts are optional in `config/hypr/hosts/<hostname>.lua` (`DOTFILES_HOST` overrides the hostname). Wallpapers are expected in the `WALLPAPER_DIR` set in `hyprland.lua`; a host file can override it with `wallpaper_dir`.
+The config is shared by all machines and detects battery, sensors and GPU. Per-machine scale and monitor layouts are optional in `config/hypr/hosts/<hostname>.lua` (`DOTFILES_HOST` overrides the hostname). Wallpapers are expected in the `WALLPAPER_DIR` set in `hyprland.lua`; a host file can override it with `wallpaper_dir`. Volume is capped at 150%, or at the host's `max_volume` (`"1.0"` = 100%).
