@@ -1,7 +1,11 @@
 -- Named monitor layouts: host-defined or built-in, selected via $XDG_RUNTIME_DIR/hypr-layout
+-- Automatic hosts (no host.layouts, laptop with at most one external screen):
 --   lid closed, other screens connected    -> those screens only (without any, logind suspends)
 --   one screen left                        -> that screen only
 --   lid opened or screen (dis)connected    -> last used multi-screen layout, if possible
+-- Static hosts (host.layouts): selection or default; a selection that became unavailable is dropped
+-- on screen changes, the lid is ignored.
+-- Events run sync(), repeated after a few delays; it reloads only if the screens or layout changed
 
 local M = {}
 
@@ -109,8 +113,9 @@ local function resolve(host)
         names[#names + 1] = m.name
     end
     table.sort(names)
+    local automatic = not host.layouts
     local layouts, default_name = default_layouts(host, mons)
-    if host.layouts then layouts, default_name = host.layouts, host.default end
+    if not automatic then layouts, default_name = host.layouts, host.default end
 
     local function available(l)
         for _, m in ipairs(l.monitors) do
@@ -135,19 +140,20 @@ local function resolve(host)
     for _, name in ipairs(names) do
         if not is_internal(name) then externals[#externals + 1] = name end
     end
-    local docked = #externals > 0 and #externals < #names and lid_closed()
+    local docked = automatic and #externals > 0 and #externals < #names and lid_closed()
 
     local selected = find(layouts, read_file(selection_file))
     if selected and not available(selected) then selected = nil end
     local default = find(layouts, default_name) or layouts[1]
+    local forced = automatic and ((docked and exactly(externals)) or (#names == 1 and exactly(names)))
     return {
+        automatic = automatic,
         layouts = layouts,
         connected = connected,
         key = table.concat(names, ","),
         available = available,
-        docked = docked,
         selected = selected,
-        active = (docked and exactly(externals)) or (#names == 1 and exactly(names)) or selected or default,
+        active = forced or selected or default,
     }
 end
 
@@ -163,49 +169,40 @@ local function publish(s)
     hl.exec_cmd("~/.config/hypr/scripts/swaync-output.sh")
 end
 
--- Programs never see a screen that went from mirror to normal (Hyprland 0.57), so waybar and the
--- wallpaper stay away from it. Turning it off in between helps; returns true if that is needed
-local function release_mirrors(s)
-    local mirrors = {}
-    for _, m in ipairs(s.active.monitors) do
-        if m.mirror then mirrors[m.output] = true end
+local function mirrors(layout, output)
+    for _, m in ipairs(layout.monitors) do
+        if m.output == output and m.mirror then return true end
     end
-    local released = false
-    for name, m in pairs(s.connected) do
-        if m.is_mirror and not mirrors[name] then
-            hl.monitor({ output = name, disabled = true })
-            released = true
-        end
-    end
-    return released
+    return false
 end
 
-local function apply(host, s)
-    local active = s.active
-    -- catch-all first so unknown screens just work
-    hl.monitor({ output = "", mode = "preferred", position = "auto", scale = "auto" })
-    -- before the monitors are known: later rules don't move workspaces that already exist
-    for output, workspaces in pairs(active.workspaces or {}) do
-        for _, ws in ipairs(workspaces) do
-            hl.workspace_rule({ workspace = tostring(ws), monitor = output })
+-- Programs never see a screen that went from mirror to normal (Hyprland 0.57), so waybar and the
+-- wallpaper stay away from it. Returns the old mirror layout and output, if a screen is leaving one
+local function leaving_mirror(s)
+    for name, mon in pairs(s.connected) do
+        if mon.is_mirror and not mirrors(s.active, name) then
+            for _, l in ipairs(s.layouts) do
+                if s.available(l) and mirrors(l, name) then return l, name end
+            end
         end
     end
-    -- --verify-config and early startup have no monitors yet
-    if next(s.connected) == nil then return end
-    if release_mirrors(s) then
-        hl.timer(function() apply(host, resolve(host)) end, { timeout = 150, type = "oneshot" })
-        return
-    end
+end
 
+-- Sets the monitor rules of a layout; the output `off` is disabled
+local function set_rules(s, layout, off)
     local used = {}
-    for _, m in ipairs(active.monitors) do
+    for _, m in ipairs(layout.monitors) do
         if s.connected[m.output] then
-            m.disabled = false -- an earlier disable (closed lid) sticks unless cleared
-            hl.monitor(m)
+            local rule = { output = m.output, disabled = true }
+            if m.output ~= off then
+                rule = { disabled = false } -- an earlier disable (closed lid) sticks unless cleared
+                for k, v in pairs(m) do rule[k] = v end
+            end
+            hl.monitor(rule)
             used[m.output] = true
         end
     end
-    if s.available(active) then
+    if s.available(layout) then
         for _, l in ipairs(s.layouts) do
             for _, m in ipairs(l.monitors) do
                 if m.output and not used[m.output] then -- nil: no secondary connected
@@ -222,66 +219,106 @@ local function apply(host, s)
             end
         end
     end
-    -- no layout for just the other screens
-    if s.docked then
-        for name in pairs(s.connected) do
-            if is_internal(name) then hl.monitor({ output = name, disabled = true }) end
+end
+
+-- `released`: the mirrored screen was already turned off, so don't do that again
+local function apply(host, s, released)
+    -- catch-all first so unknown screens just work
+    hl.monitor({ output = "", mode = "preferred", position = "auto", scale = "auto" })
+    -- before the monitors are known: later rules don't move workspaces that already exist
+    for output, workspaces in pairs(s.active.workspaces or {}) do
+        for _, ws in ipairs(workspaces) do
+            hl.workspace_rule({ workspace = tostring(ws), monitor = output })
         end
     end
+    -- --verify-config and early startup have no monitors yet
+    if next(s.connected) == nil then return end
+    local old, output
+    if not released then old, output = leaving_mirror(s) end
+    if old then
+        set_rules(s, old, output)
+        hl.timer(function() apply(host, resolve(host), true) end, { timeout = 150, type = "oneshot" })
+        return
+    end
+    set_rules(s, s.active)
     publish(s)
 end
 
--- Applies the layout now and on monitor changes; returns the lid switch handlers
+-- Delays after an event for rechecking: a removed monitor may still be listed, the lid state may lag
+local RECHECK_DELAYS = { 300, 1000, 3000, 7000 }
+
+local function snapshot(s)
+    return { key = s.key, active = s.active.name }
+end
+
+local function select_multi()
+    local name = read_file(multi_file)
+    if name then write_file(selection_file, name) else os.remove(selection_file) end
+end
+
+-- Applies the layout now and on lid and monitor changes; returns the lid switch handlers
 function M.setup(host)
-    local last = resolve(host)
-    if last.selected and #last.selected.monitors > 1 then write_file(multi_file, last.selected.name) end
-    apply(host, last)
+    local now = resolve(host)
+    if now.automatic and now.selected and #now.selected.monitors > 1 then write_file(multi_file, now.selected.name) end
+    apply(host, now)
+    local applied = snapshot(now) -- what this Lua state applied; a reload starts a new one
 
-    local function select_multi()
-        local name = read_file(multi_file)
-        if name then write_file(selection_file, name) else os.remove(selection_file) end
-    end
-
-    -- applying can itself fire events, so only react to real changes
-    local function check()
-        local now = resolve(host)
-        if next(now.connected) == nil or now.key == last.key then return end
-        local startup = next(last.connected) == nil
-        last = now
-        if startup then return apply(host, now) end
-        select_multi()
-        hl.dispatch(hl.dsp.reload_config())
-    end
-
-    -- a removed monitor may still be listed while the event fires, so check later
-    local pending = false
-    local function schedule()
-        if pending then return end
-        pending = true
-        hl.timer(function()
-            pending = false
-            check()
-        end, { timeout = 300, type = "oneshot" })
-    end
-    hl.on("hyprland.start", check)
-    hl.on("monitor.added", schedule)
-    hl.on("monitor.removed", schedule)
-
-    -- Reload once the lid state, which may lag behind the switch event, has caught up (2s at most)
-    local function reload_when_lid(closed, tries)
-        if lid_closed() ~= closed and tries > 0 then
-            hl.timer(function() reload_when_lid(closed, tries - 1) end, { timeout = 100, type = "oneshot" })
-            return
-        end
-        hl.dispatch(hl.dsp.reload_config())
-    end
-
-    return {
-        closed = function() reload_when_lid(true, 20) end,
-        opened = function()
+    local function reselect(s)
+        if s.automatic then
             select_multi()
-            reload_when_lid(false, 20)
-        end,
+        elseif not s.selected then
+            os.remove(selection_file)
+        end
+    end
+
+    local function sync()
+        local s = resolve(host)
+        if next(s.connected) == nil then return end
+        if applied.key == "" then
+            applied = snapshot(s)
+            return apply(host, s)
+        end
+        if s.key ~= applied.key then
+            reselect(s)
+            s = resolve(host)
+        end
+        if s.key ~= applied.key or s.active.name ~= applied.active then
+            hl.dispatch(hl.dsp.reload_config())
+        end
+    end
+
+    -- a newer series makes the timers of older ones do nothing
+    local generation = 0
+    local function start_series()
+        generation = generation + 1
+        local mine = generation
+        for _, delay in ipairs(RECHECK_DELAYS) do
+            hl.timer(function()
+                if mine == generation then sync() end
+            end, { timeout = delay, type = "oneshot" })
+        end
+    end
+
+    local function on_event(prepare)
+        return function()
+            if prepare then prepare() end
+            sync()
+            start_series()
+        end
+    end
+
+    -- a reload drops running timers
+    if next(now.connected) ~= nil then start_series() end
+    hl.on("hyprland.start", on_event())
+    hl.on("monitor.added", start_series)
+    hl.on("monitor.removed", start_series)
+
+    if not now.automatic then
+        return { closed = function() end, opened = function() end }
+    end
+    return {
+        closed = on_event(),
+        opened = on_event(select_multi),
     }
 end
 

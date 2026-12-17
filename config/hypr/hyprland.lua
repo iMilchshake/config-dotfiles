@@ -163,7 +163,7 @@ hl.bind("XF86AudioPause", hl.dsp.exec_cmd("playerctl play-pause"), { locked = tr
 hl.bind("XF86AudioNext", hl.dsp.exec_cmd("playerctl next"), { locked = true })
 hl.bind("XF86AudioPrev", hl.dsp.exec_cmd("playerctl previous"), { locked = true })
 
--- Lid: closing keeps the selected layout; the panel only goes off when another screen is enabled
+-- Lid: switches the layout on laptops without their own layouts, see lib/layouts.lua
 hl.bind("switch:on:Lid Switch", lid.closed, { locked = true })
 hl.bind("switch:off:Lid Switch", lid.opened, { locked = true })
 
