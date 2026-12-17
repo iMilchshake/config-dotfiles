@@ -250,6 +250,13 @@ for _, ws in ipairs({ 1, 2, 3, 4, 5, 6, 7, 8, 9, 10 }) do
     hl.bind(mod .. " + SHIFT + " .. key, hl.dsp.window.move({ workspace = ws, follow = false }))
 end
 
+-- Swap the visible workspaces of two monitors
+hl.bind(mod .. " + s", function()
+    local mons = hl.get_monitors()
+    if #mons < 2 then return end
+    hl.dispatch(hl.dsp.workspace.swap_monitors({ monitor1 = mons[1].name, monitor2 = mons[2].name }))
+end)
+
 hl.bind(mod .. " + SHIFT + c", hl.dsp.reload_config())
 
 -- Resize mode
