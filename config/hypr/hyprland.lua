@@ -14,7 +14,7 @@ local wallpaper_picker = "~/.config/hypr/scripts/wallpaper-picker.sh"
 local hypr_dir = os.getenv("HOME") .. "/.config/hypr/"
 local layouts = dofile(hypr_dir .. "lib/layouts.lua")
 local host = layouts.load_host(hypr_dir .. "hosts/")
-local reapply_layout = layouts.setup(host)
+local lid = layouts.setup(host)
 
 -----------------
 ---- STARTUP ----
@@ -164,8 +164,8 @@ hl.bind("XF86AudioNext", hl.dsp.exec_cmd("playerctl next"), { locked = true })
 hl.bind("XF86AudioPrev", hl.dsp.exec_cmd("playerctl previous"), { locked = true })
 
 -- Lid: closing keeps the selected layout; the panel only goes off when another screen is enabled
-hl.bind("switch:on:Lid Switch", layouts.disable_internal, { locked = true })
-hl.bind("switch:off:Lid Switch", reapply_layout, { locked = true })
+hl.bind("switch:on:Lid Switch", lid.closed, { locked = true })
+hl.bind("switch:off:Lid Switch", lid.opened, { locked = true })
 
 -- Programs
 exec(mod .. " + Return", terminal)

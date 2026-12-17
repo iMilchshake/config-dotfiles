@@ -1,9 +1,13 @@
 -- Named monitor layouts: host-defined or built-in, selected via $XDG_RUNTIME_DIR/hypr-layout
+--   lid closed, other screens connected    -> those screens only (without any, logind suspends)
+--   one screen left                        -> that screen only
+--   lid opened or screen (dis)connected    -> last used multi-screen layout, if possible
 
 local M = {}
 
 local runtime = os.getenv("XDG_RUNTIME_DIR") or "/tmp"
 local selection_file = runtime .. "/hypr-layout"
+local multi_file = runtime .. "/hypr-layout-multi" -- last used layout with several screens
 local state_file = runtime .. "/hypr-layouts.json"
 
 local function read_file(path)
@@ -12,6 +16,15 @@ local function read_file(path)
     local text = f:read("a"):match("^%s*(.-)%s*$")
     f:close()
     return text ~= "" and text or nil
+end
+
+local function write_file(path, text)
+    local tmp = path .. ".tmp"
+    local f = io.open(tmp, "w")
+    if not f then return end
+    f:write(text)
+    f:close()
+    os.rename(tmp, path)
 end
 
 local function find(layouts, name)
@@ -105,15 +118,36 @@ local function resolve(host)
         end
         return true
     end
+    -- the available layout that uses exactly these screens
+    local function exactly(wanted)
+        for _, l in ipairs(layouts) do
+            local match = available(l) and #l.monitors == #wanted
+            for _, name in ipairs(wanted) do
+                local used = false
+                for _, m in ipairs(l.monitors) do used = used or m.output == name end
+                match = match and used
+            end
+            if match then return l end
+        end
+    end
+
+    local externals = {}
+    for _, name in ipairs(names) do
+        if not is_internal(name) then externals[#externals + 1] = name end
+    end
+    local docked = #externals > 0 and #externals < #names and lid_closed()
+
     local selected = find(layouts, read_file(selection_file))
+    if selected and not available(selected) then selected = nil end
     local default = find(layouts, default_name) or layouts[1]
     return {
         layouts = layouts,
         connected = connected,
         key = table.concat(names, ","),
         available = available,
+        docked = docked,
         selected = selected,
-        active = (selected and available(selected)) and selected or default,
+        active = (docked and exactly(externals)) or (#names == 1 and exactly(names)) or selected or default,
     }
 end
 
@@ -125,26 +159,28 @@ local function publish(s)
     end
     local json = ('{"active":"%s","main":"%s","layouts":[%s]}')
         :format(esc(s.active.name), esc(s.active.main or ""), table.concat(items, ","))
-    local tmp = state_file .. ".tmp"
-    local f = io.open(tmp, "w")
-    if not f then return end
-    f:write(json)
-    f:close()
-    os.rename(tmp, state_file)
+    write_file(state_file, json)
     hl.exec_cmd("~/.config/hypr/scripts/swaync-output.sh")
 end
 
--- Closed lid keeps the internal panel off while another screen stays on
-local function disable_internal_if_docked(on)
-    local internal, others = {}, false
-    for name in pairs(on) do
-        if is_internal(name) then internal[#internal + 1] = name else others = true end
+-- Programs never see a screen that went from mirror to normal (Hyprland 0.57), so waybar and the
+-- wallpaper stay away from it. Turning it off in between helps; returns true if that is needed
+local function release_mirrors(s)
+    local mirrors = {}
+    for _, m in ipairs(s.active.monitors) do
+        if m.mirror then mirrors[m.output] = true end
     end
-    if not others then return end
-    for _, name in ipairs(internal) do hl.monitor({ output = name, disabled = true }) end
+    local released = false
+    for name, m in pairs(s.connected) do
+        if m.is_mirror and not mirrors[name] then
+            hl.monitor({ output = name, disabled = true })
+            released = true
+        end
+    end
+    return released
 end
 
-local function apply(s, check_lid)
+local function apply(host, s)
     local active = s.active
     -- catch-all first so unknown screens just work
     hl.monitor({ output = "", mode = "preferred", position = "auto", scale = "auto" })
@@ -156,12 +192,17 @@ local function apply(s, check_lid)
     end
     -- --verify-config and early startup have no monitors yet
     if next(s.connected) == nil then return end
+    if release_mirrors(s) then
+        hl.timer(function() apply(host, resolve(host)) end, { timeout = 150, type = "oneshot" })
+        return
+    end
 
-    local on, used = {}, {}
+    local used = {}
     for _, m in ipairs(active.monitors) do
         if s.connected[m.output] then
+            m.disabled = false -- an earlier disable (closed lid) sticks unless cleared
             hl.monitor(m)
-            on[m.output], used[m.output] = true, true
+            used[m.output] = true
         end
     end
     if s.available(active) then
@@ -177,32 +218,39 @@ local function apply(s, check_lid)
         -- earlier disable rules beat the catch-all, so enable the rest explicitly
         for name, mon in pairs(s.connected) do
             if not used[name] then
-                hl.monitor({ output = name, mode = "preferred", position = "auto", scale = external_scale(mon) })
-                on[name] = true
+                hl.monitor({ output = name, mode = "preferred", position = "auto", scale = external_scale(mon), disabled = false })
             end
         end
     end
-    if check_lid and lid_closed() then disable_internal_if_docked(on) end
+    -- no layout for just the other screens
+    if s.docked then
+        for name in pairs(s.connected) do
+            if is_internal(name) then hl.monitor({ output = name, disabled = true }) end
+        end
+    end
     publish(s)
 end
 
--- Applies the layout now and on monitor changes; returns a function that re-applies it
+-- Applies the layout now and on monitor changes; returns the lid switch handlers
 function M.setup(host)
-    local s = resolve(host)
-    local last = s
-    apply(s, true)
+    local last = resolve(host)
+    if last.selected and #last.selected.monitors > 1 then write_file(multi_file, last.selected.name) end
+    apply(host, last)
+
+    local function select_multi()
+        local name = read_file(multi_file)
+        if name then write_file(selection_file, name) else os.remove(selection_file) end
+    end
 
     -- applying can itself fire events, so only react to real changes
     local function check()
         local now = resolve(host)
         if next(now.connected) == nil or now.key == last.key then return end
-        local removed = false
-        for name in pairs(last.connected) do
-            removed = removed or not now.connected[name]
-        end
+        local startup = next(last.connected) == nil
         last = now
-        if removed and now.selected and not now.available(now.selected) then os.remove(selection_file) end
-        apply(now, true)
+        if startup then return apply(host, now) end
+        select_multi()
+        hl.dispatch(hl.dsp.reload_config())
     end
 
     -- a removed monitor may still be listed while the event fires, so check later
@@ -219,17 +267,22 @@ function M.setup(host)
     hl.on("monitor.added", schedule)
     hl.on("monitor.removed", schedule)
 
-    -- lid opening must re-enable the panel even if the lid state lags
-    return function() apply(resolve(host), false) end
-end
-
--- Lid closed: turn off the internal panel unless it is the only screen
-function M.disable_internal()
-    local on = {}
-    for _, m in ipairs(list_monitors()) do
-        if m.enabled then on[m.name] = true end
+    -- Reload once the lid state, which may lag behind the switch event, has caught up (2s at most)
+    local function reload_when_lid(closed, tries)
+        if lid_closed() ~= closed and tries > 0 then
+            hl.timer(function() reload_when_lid(closed, tries - 1) end, { timeout = 100, type = "oneshot" })
+            return
+        end
+        hl.dispatch(hl.dsp.reload_config())
     end
-    disable_internal_if_docked(on)
+
+    return {
+        closed = function() reload_when_lid(true, 20) end,
+        opened = function()
+            select_multi()
+            reload_when_lid(false, 20)
+        end,
+    }
 end
 
 return M
