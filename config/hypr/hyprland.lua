@@ -286,7 +286,6 @@ hl.bind(mod .. " + mouse:273", hl.dsp.window.resize(), { mouse = true })
 ---- WINDOW RULES --
 --------------------
 
-hl.window_rule({ name = "firefox", match = { class = "^firefox$" }, workspace = "2" })
 hl.window_rule({ name = "floating-term", match = { class = "^floating_term$" }, float = true })
 hl.window_rule({
     name   = "floating-term-l",
