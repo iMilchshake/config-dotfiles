@@ -171,6 +171,7 @@ hl.bind("switch:off:Lid Switch", reapply_layout, { locked = true })
 exec(mod .. " + Return", terminal)
 exec(mod .. " + SHIFT + Return", terminal)
 exec(mod .. " + d", launcher)
+exec(mod .. " + e", "thunar")
 exec(mod .. " + SHIFT + d", "~/.config/rofi/scripts/custom_menu.sh")
 exec(mod .. " + SHIFT + e", "rofi -show powermenu -modi powermenu:~/.config/rofi/scripts/rofi-power-menu.sh")
 exec(mod .. " + CTRL + l", "hyprlock")
@@ -205,7 +206,7 @@ end)
 -- Approximation of i3 `split v`: next window opens below
 hl.bind(mod .. " + v", hl.dsp.layout("preselect d"))
 -- Approximation of i3 `layout toggle split`
-hl.bind(mod .. " + e", hl.dsp.layout("togglesplit"))
+hl.bind(mod .. " + SHIFT + v", hl.dsp.layout("togglesplit"))
 -- i3 tabbed, stacking and focus parent layouts have no equivalent
 
 -- Scratchpad
