@@ -6,9 +6,7 @@ local launcher         = "rofi -show"
 local wallpaper_script = "~/.config/hypr/scripts/random-wallpaper.sh"
 local wallpaper_picker = "~/.config/hypr/scripts/wallpaper-picker.sh"
 
---------------------------
----- HOST AND LAYOUTS ----
---------------------------
+-- Host and layouts
 
 -- dofile with an absolute path: package.path does not cover the config dir
 local hypr_dir = os.getenv("HOME") .. "/.config/hypr/"
@@ -16,9 +14,7 @@ local layouts = dofile(hypr_dir .. "lib/layouts.lua")
 local host = layouts.load_host(hypr_dir .. "hosts/")
 local lid = layouts.setup(host)
 
------------------
----- STARTUP ----
------------------
+-- Startup
 
 hl.on("hyprland.start", function()
     -- GTK on Wayland reads gsettings, not xsettingsd (i3)
@@ -47,9 +43,7 @@ hl.env("WALLPAPER_DIR", host.wallpaper_dir or os.getenv("HOME") .. "/data/images
 local max_volume = host.max_volume or "1.5" -- 1.0 = 100%
 hl.env("MAX_VOLUME", max_volume) -- for scrolling in waybar
 
------------------------
----- LOOK AND FEEL ----
------------------------
+-- Look and feel
 
 hl.config({
     general    = {
@@ -109,9 +103,7 @@ hl.workspace_rule({ workspace = "f[1]", gaps_out = 0, gaps_in = 0 })
 hl.window_rule({ name = "no-border-wtv1", match = { float = false, workspace = "w[tv1]" }, border_size = 0, rounding = 0 })
 hl.window_rule({ name = "no-border-f1", match = { float = false, workspace = "f[1]" }, border_size = 0, rounding = 0 })
 
----------------
----- INPUT ----
----------------
+-- Input
 
 hl.config({
     input = {
@@ -140,9 +132,7 @@ end
 
 hl.gesture({ fingers = 3, direction = "horizontal", action = "workspace" })
 
----------------------
----- KEYBINDINGS ----
----------------------
+-- Keybindings
 
 local function exec(keys, cmd) hl.bind(keys, hl.dsp.exec_cmd(cmd)) end
 
@@ -317,9 +307,7 @@ end)
 hl.bind(mod .. " + mouse:272", hl.dsp.window.drag(), { mouse = true })
 hl.bind(mod .. " + mouse:273", hl.dsp.window.resize(), { mouse = true })
 
---------------------
----- WINDOW RULES --
---------------------
+-- Window rules
 
 hl.window_rule({ name = "floating-term", match = { class = "^floating_term$" }, float = true })
 hl.window_rule({
