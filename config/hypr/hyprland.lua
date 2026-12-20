@@ -210,8 +210,8 @@ hl.bind(mod .. " + SHIFT + v", hl.dsp.layout("togglesplit"))
 -- i3 tabbed, stacking and focus parent layouts have no equivalent
 
 -- Scratchpad
--- i3-style scratchpad: mod+Shift+x sends a window there as a centred float;
--- pressing it again on a shown scratchpad window brings it back as a normal tiled window
+-- One special workspace per window, to show them one at a time
+local scratchpad_prefix = "special:scratchpad-"
 hl.bind(mod .. " + SHIFT + x", function()
     local w = hl.get_active_window()
     if not w then return end
@@ -226,10 +226,41 @@ hl.bind(mod .. " + SHIFT + x", function()
             y = math.floor(m.height / m.scale * 0.8 + 0.5),
         }))
         hl.dispatch(hl.dsp.window.center({}))
-        hl.dispatch(hl.dsp.window.move({ workspace = "special:scratchpad", follow = false }))
+        hl.dispatch(hl.dsp.window.move({ workspace = scratchpad_prefix .. w.address, follow = false }))
     end
 end)
-hl.bind(mod .. " + x", hl.dsp.workspace.toggle_special("scratchpad"))
+
+local function is_scratchpad(ws)
+    return ws ~= nil and ws.name:find(scratchpad_prefix, 1, true) == 1
+end
+
+local function shown_scratchpad()
+    for _, m in ipairs(hl.get_monitors()) do
+        if is_scratchpad(m.active_special_workspace) then return m.active_special_workspace end
+    end
+end
+
+-- Global, waybar calls it
+function toggle_scratchpad()
+    local target = shown_scratchpad()
+    if not target then
+        local oldest = -1
+        for _, ws in ipairs(hl.get_workspaces()) do
+            if is_scratchpad(ws) then
+                local last_used = math.huge -- 0 = most recent
+                for _, w in ipairs(hl.get_workspace_windows(ws)) do
+                    last_used = math.min(last_used, w.focus_history_id)
+                end
+                if last_used ~= math.huge and last_used > oldest then
+                    target, oldest = ws, last_used
+                end
+            end
+        end
+    end
+    if not target then return end
+    hl.dispatch(hl.dsp.workspace.toggle_special((target.name:gsub("^special:", ""))))
+end
+hl.bind(mod .. " + x", toggle_scratchpad)
 
 -- Focus and move
 local directions = {

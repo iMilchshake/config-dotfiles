@@ -2,7 +2,7 @@
   "layer": "top",
   "position": "top",
   "height": 26,
-  "modules-left": ["hyprland/workspaces", "hyprland/submap"],
+  "modules-left": ["hyprland/workspaces", "custom/scratchpad", "hyprland/submap"],
   "modules-center": ["clock#time"],
   "modules-right": [
     "bluetooth",
@@ -83,6 +83,13 @@
     "tooltip-format": "{title}",
     "on-click": "activate",
     "on-click-middle": "close"
+  },
+  "custom/scratchpad": {
+    "exec": "~/.config/waybar/scripts/scratchpad.py",
+    "restart-interval": 5,
+    "return-type": "json",
+    "on-click": "hyprctl eval 'toggle_scratchpad()'",
+    "tooltip": false
   },
   "hyprland/submap": {
     "format": "{}"

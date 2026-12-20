@@ -61,6 +61,7 @@ button:hover {
 #battery,
 #idle_inhibitor,
 #custom-notification,
+#custom-scratchpad,
 #tray,
 #submap {
   padding: 0 10px;
@@ -209,6 +210,25 @@ button:hover {
 
 #submap {
   background-color: #d08770;
+  color: #2e3440;
+}
+
+/* Separator line sits in the left border */
+#custom-scratchpad {
+  margin-left: 6px;
+  border-left: 9px solid transparent;
+  border-radius: 13px 4px 4px 13px / 4px;
+  background-color: #3b4252;
+  background-image: linear-gradient(#7b88a1, #7b88a1), none;
+  background-size: 1px 100%, auto;
+  background-position: left center;
+  background-repeat: no-repeat;
+  background-origin: border-box, padding-box;
+  background-clip: border-box, padding-box;
+}
+
+#custom-scratchpad.open {
+  background-color: #ebcb8b;
   color: #2e3440;
 }
 
