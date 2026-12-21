@@ -177,6 +177,10 @@
       "warning": 25,
       "critical": 10
     },
+    "events": {
+      "on-discharging-warning": "notify-send -u normal 'Battery low' '25% left'",
+      "on-discharging-critical": "notify-send -u critical 'Battery very low' '10% left, plug in now'"
+    },
     "format": "{icon} {capacity}%",
     "format-charging": "󰂄 {capacity}%",
     "format-plugged": "󰚥 {capacity}%",
