@@ -2,7 +2,7 @@
 
 # source: https://github.com/mfontani/rofi-scripts
 
-export DISPLAY=:0
+# export DISPLAY=:0 <- this breaks shit
 LAYOUTDIR="$HOME/.screenlayout"
 SCREENLOG="$HOME/.screen-log"
 
@@ -11,7 +11,7 @@ if [[ -z "$*" ]]; then
     LAST_LAYOUT="$( grep "$LAYOUTDIR" "$SCREENLOG" | tail -n 1 | perl -lnE's,\A.*/,,;print' )"
     # >&2 echo "Last layout: '$LAST_LAYOUT'"
     # Ensure the first layout isn't the current one.
-    find . -type f -maxdepth 1 -printf '%P\n' | sort | perl -E'
+    find . -type f -maxdepth 1 -name '*.sh' -printf '%P\n' | sort | perl -E'
         my $last_layout = shift @ARGV;
         my @layouts;
         while (my $layout = <>) {
@@ -36,25 +36,9 @@ if [[ -f "$LAYOUTDIR/$1" ]]; then
             echo "$LAYOUTDIR/$1"
             bash "$LAYOUTDIR/$1" 2>&1
         } >> "$SCREENLOG"
-        # Refresh screens' backgrounds
-        # {
-        #     DISPLAY=:0 nitrogen --random --set-zoom-fill --save --head=0
-        #     DISPLAY=:0 nitrogen --random --set-zoom-fill --save --head=1
-        # } >/dev/null 2>&1
-        # {
-        #     DISPLAY=:0 nitrogen --restore --head=0
-        #     DISPLAY=:0 nitrogen --restore --head=1
-        # } >/dev/null 2>&1
-        # /usr/bin/feh --bg-fill "$HOME/Pictures/4k/4kmoon_d1aehdnbq0h21.jpg"
-        # Refresh screens' background using my method.
-        # if [[ -x "$HOME/.local/bin/mfbgimage" ]]; then
-        #     "$HOME/.local/bin/mfbgimage"
-        # fi
-        # Ensure dunst is killed after the screen layout has changed, so the
-        # location of the notification will be correct after the screen change.
+        # Refresh background here?
         killall dunst
         sleep 1
-        # Notify we've changed the layout
         notify-send -i xscreensaver -u low -t 2000 -a 'rofi-screenlayout' "$@"
     } &
     exit 0
