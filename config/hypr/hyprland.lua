@@ -81,6 +81,7 @@ hl.config({
         disable_hyprland_logo   = true,
         focus_on_activate       = false,
     },
+    render     = { cm_auto_hdr = 0 }, -- off: fullscreen HDR video looked washed out on DP-2
     cursor     = { no_warps = true },
     xwayland   = { force_zero_scaling = true }, -- no blurry X11 apps on scaled monitors
 })
@@ -327,6 +328,6 @@ hl.window_rule({ name = "godot-editor", match = { class = "^Godot_Editor$" }, ti
 
 -- Tearing (no vsync) only for explicitly listed apps; everything else stays vsynced.
 -- Only applies while the app is fullscreen and alone on its monitor; turn vsync off in-game too.
-hl.window_rule({ name = "allow-tearing", match = { class = "^([Dd][Dd][Nn]et|T_Client)$" }, immediate = true })
+hl.window_rule({ name = "allow-tearing", match = { class = "^([Dd][Dd][Nn]et|T_Client|steam_app_552500)$" }, immediate = true }) -- steam_app_552500 = Vermintide 2
 hl.window_rule({ name = "satty", match = { class = "^com.gabm.satty$" }, float = true })
 hl.window_rule({ name = "eddie-popup", match = { class = "^Eddie$", initial_title = "negative:^AirVPN$" }, float = true }) -- Eddie dialogs float; the main window (opens as "AirVPN") tiles

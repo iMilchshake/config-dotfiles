@@ -208,7 +208,8 @@ local function apply(host, s)
     if s.available(active) then
         for _, l in ipairs(s.layouts) do
             for _, m in ipairs(l.monitors) do
-                if m.output and not used[m.output] then -- nil: no secondary connected
+                -- connected only: a screen disabled before it appears never fires monitor.added
+                if m.output and s.connected[m.output] and not used[m.output] then
                     hl.monitor({ output = m.output, disabled = true })
                     used[m.output] = true
                 end
