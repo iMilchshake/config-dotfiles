@@ -40,9 +40,15 @@ icons[shutdown]="\Uf0425"
 icons[cancel]="\Uf0156"
 
 declare -A actions
-actions[lockscreen]="loginctl lock-session ${XDG_SESSION_ID-}"
+actions[lockscreen]="loginctl lock-session"
 #actions[switchuser]="???"
-actions[logout]="loginctl terminate-session ${XDG_SESSION_ID-}"
+# Ask the window manager to exit instead of `loginctl terminate-session`:
+# under lemurs the logind session could not be ended cleanly and the desktop froze
+if [ -n "${HYPRLAND_INSTANCE_SIGNATURE-}" ]; then
+    actions[logout]="hyprctl dispatch hl.dsp.exit()"
+else
+    actions[logout]="i3-msg exit"
+fi
 actions[suspend]="systemctl suspend"
 actions[hibernate]="systemctl hibernate"
 actions[reboot]="systemctl reboot"
