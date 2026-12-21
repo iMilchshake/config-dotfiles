@@ -1,89 +1,36 @@
-#!/usr/bin/bash 
+#!/usr/bin/env bash
+set -e # stop on errors
+cd ~/.dotfiles
 
-# exit on fail
-set -euo pipefail
-
-info()  { printf '\n>>> %s\n' "$*"; }
-warn()  { printf '\n!!! %s\n' "$*" >&2; }
-
-REPO_URL="https://github.com/iMilchshake/config-dotfiles.git"
-REPO_DIR="$HOME/.dotfiles"
-
-CFG_SRC="$REPO_DIR/config"
-CFG_DST="$HOME/.config"
-
-FONTS_SRC="$REPO_DIR/fonts"
-FONTS_DST="$HOME/.local/share/fonts"   # modern per-user path
-
-###############################################################################
-clone_repo() {
-  info "Repository target: $REPO_DIR"
-  if [[ ! -e $REPO_DIR ]]; then
-    read -r -p "Clone $REPO_URL into ~/.dotfiles? [Y/n] " ans
-    [[ ${ans:-Y} =~ ^[Yy]$ ]] || { info "Skipped cloning"; return; }
-    git clone --depth=1 "$REPO_URL" "$REPO_DIR"
-    return
-  fi
-
-  warn "$REPO_DIR already exists."
-  printf "Choose action: [o]verwrite  [k]eep  [a]bort : "
-  read -r choice
-  case ${choice:-k} in
-    o|O)
-      info "Overwriting repo..."
-      rm -rf "$REPO_DIR"
-      git clone --depth=1 "$REPO_URL" "$REPO_DIR"
-      ;;
-    k|K)
-      info "Keeping existing repo (no clone)."
-      ;;
-    *)  info "Aborted."; exit 1 ;;
-  esac
-}
-
-###############################################################################
-link_configs() {
-  mkdir -p "$CFG_DST"
-
-  to_replace=()
-  for src in "$CFG_SRC"/*; do
-    name=${src##*/}
-    dst="$CFG_DST/$name"
-
-    if [[ -L $dst && "$(readlink -f "$dst")" == "$src" ]]; then
-      info "$name already linked ⇒ skipped"
-      continue
+echo "Linking configs into ~/.config"
+mkdir -p ~/.config
+moved=""
+for name in $(ls config); do
+    # a real folder (not a link yet) is kept as .bak
+    if [ -e ~/.config/$name ] && [ ! -L ~/.config/$name ]; then
+        mv -T --backup=numbered ~/.config/$name ~/.config/$name.bak # keeps older .bak too
+        moved="$moved $name"
     fi
+    ln -sfn ~/.dotfiles/config/$name ~/.config/$name
+done
+if [ -n "$moved" ]; then
+    echo "These existing configs were moved to .bak:"
+    for name in $moved; do
+        echo "  ~/.config/$name -> ~/.config/$name.bak"
+    done
+fi
 
-    if [[ -e $dst || -L $dst ]]; then
-      to_replace+=("$dst")
-    fi
-  done
+echo "Installing fonts"
+mkdir -p ~/.local/share/fonts
+cp -r fonts/. ~/.local/share/fonts
+fc-cache -f
 
-  if ((${#to_replace[@]})); then
-    warn "These paths will be removed and replaced by symlinks:"
-    printf '  %s\n' "${to_replace[@]}"
-    read -r -p "Continue? [Y/n] " ans
-    [[ ${ans:-Y} =~ ^[Yy]$ ]] || { info "Aborted."; exit 1; }
-    for p in "${to_replace[@]}"; do rm -rf "$p"; done
-  fi
-
-  info "Linking config directories → $CFG_DST"
-  for src in "$CFG_SRC"/*; do
-    ln -sfn "$src" "$CFG_DST/$(basename "$src")"
-  done
-}
-
-###############################################################################
-install_fonts() {
-  info "Installing fonts to $FONTS_DST (files will be overwritten)"
-  mkdir -p "$FONTS_DST"
-  cp -rT "$FONTS_SRC" "$FONTS_DST"
-  fc-cache -f
-}
-
-###############################################################################
-clone_repo
-link_configs
-install_fonts
-info "All done."
+read -p "Use greetd as login manager (replaces the current one)? [y/N] " answer
+if [ "$answer" = y ]; then
+    sudo pacman -S --needed greetd greetd-tuigreet gnome-keyring
+    sudo install -Dm644 system/greetd/config.toml /etc/greetd/config.toml
+    sudo install -Dm644 system/pam.d/greetd /etc/pam.d/greetd # unlocks gnome-keyring on login
+    [ -e ~/.profile ] || ln -sf .xprofile ~/.profile # greetd doesn't read ~/.xprofile
+    sudo systemctl enable --force greetd
+    echo "Reboot to switch to greetd"
+fi
