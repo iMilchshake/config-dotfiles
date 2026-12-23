@@ -20,6 +20,9 @@ sl
 npm
 jq
 fastfetch
+eza
+bat
+tealdeer
 
 ### GUI
 alacritty
@@ -115,9 +118,11 @@ noto-fonts-emoji
 # wget
 # screen
 # autorestic
-# tealdeer
 # paru
 # neofetch
+
+### CachyOS repo only
+# fish-autopair
 
 ### AUR (needs an AUR helper, not pacman)
 # rofi-power-menu

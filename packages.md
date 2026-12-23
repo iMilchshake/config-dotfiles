@@ -2,6 +2,7 @@
 - `fish` (shell), `kitty` + `alacritty` (terminals), `tmux` (multiplexer)
 - `neovim` (editor), `npm` (needed by nvim to install plugins/LSPs)
 - `git`, `lazygit` (git UI)
+- `eza` (ls), `bat` (cat), `tealdeer` (tldr)
 - `ripgrep`, `jq`, `tree`, `btop`, `fastfetch`, `sl`: cute CLI tools
 - `ranger`: file manager in the terminal (switch to yazi?)
 
