@@ -20,3 +20,4 @@ function ranger
         exit
     end
 end
+export PATH="$HOME/.local/bin:$PATH"
