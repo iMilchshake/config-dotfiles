@@ -1,98 +1,129 @@
-### Media
-vlc
-spotify
+# install_packages.sh opens a copy of this in $EDITOR before installing:
+# uncomment the OPTIONAL packages you want on this machine.
 
-### remote
-filezilla
-putty
+###############################################################################
+# ALWAYS: installed on every device
+###############################################################################
 
-### Dev
-python
-pyenv
-nodejs
-meld
-neovim
-npm
-ripgrep
-xclip
-
-### CLI Tools
+### CLI
 git
 fish
+neovim
+tmux
 btop
-htop
-arandr
-hwinfo
 lazygit
-paru
 ranger
-restic
-sl
+ripgrep
 syncthing
-tldr
 tree
-vim
-wget
-playerctl
-screen
-autorestic
-
-
+sl
+npm
+jq
+fastfetch
 
 ### GUI
-flameshot
 alacritty
+kitty
 firefox
 keepassxc
-obsidian
+mpv
 okular
 pavucontrol
-redshift
-signal-desktop
-thunderbird
-unclutter 
-vlc
-
-### Editing
-audacity
-gimp
-gimp-plugin-gmic
-
-### Theming
-picom
-neofetch
-dunst
-polybar
-lxappearance
-nitrogen
 rofi
-ueberzug 
-
-### Gamng
-#xone-dkms-git 
-
-## AUR
-rofi-power-menu
-#qt5gtk2
-qt6gtk2
-#anki-bin
-#bluetuith-bin
-vscodium-bin
-vscodium-bin-marketplace
-rate-mirrors-bin
-protonvpn-cli
-spotify
-p7zip-gui
-
-## Others
-#homebank
 network-manager-applet
+thunar
+gvfs
+thunar-volman
+thunar-archive-plugin
+xarchiver
+thunar-media-tags-plugin
 
-## Fonts
+### Hyprland
+hyprland
+hypridle
+hyprlock
+hyprpolkitagent
+hyprpicker
+waybar
+awww
+swaync
+quickshell
+imagemagick
+grim
+slurp
+satty
+wl-clipboard
+brightnessctl
+playerctl
+gnome-keyring
+power-profiles-daemon
+xdg-desktop-portal-hyprland
+xdg-desktop-portal-gtk
+
+### Theming (rest is done by setup.sh)
+kvantum
+kvantum-qt5
+breeze-icons
 noto-fonts-emoji
 
-## LTS
-# nvidia-lts
-# linux-lts 
-# linux-lts-headers
+###############################################################################
+# OPTIONAL: uncomment per device
+###############################################################################
 
+### Common apps
+# obsidian
+# signal-desktop
+# thunderbird
+# vlc
+# gimp
+# restic
+## AUR, needs an AUR helper instead of pacman:
+# spotify
+
+### Login
+# greetd
+# greetd-tuigreet
+
+### i3 / X11
+# picom
+# dunst
+# polybar
+# nitrogen
+# xsettingsd
+# flameshot
+# redshift
+# unclutter
+# arandr
+# xclip
+# lxappearance
+# ueberzug
+
+### Other apps
+# audacity
+# gimp-plugin-gmic
+# filezilla
+# putty
+
+### Tools
+# python
+# pyenv
+# nodejs
+# meld
+# vim
+# htop
+# hwinfo
+# wget
+# screen
+# autorestic
+# tealdeer
+# paru
+# neofetch
+
+### AUR (needs an AUR helper, not pacman)
+# rofi-power-menu
+# qt6gtk2
+# vscodium-bin
+# vscodium-bin-marketplace
+# rate-mirrors-bin
+# protonvpn-cli
+# p7zip-gui
