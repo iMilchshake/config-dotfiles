@@ -1,7 +1,7 @@
 -- Hyprland config, ported from i3
 
 local mod              = "SUPER"
-local terminal         = "alacritty"
+local terminal         = "kitty"
 local launcher         = "rofi -show"
 local wallpaper_script = "~/.config/hypr/scripts/random-wallpaper.sh"
 local wallpaper_picker = "~/.config/hypr/scripts/wallpaper-picker.sh"
@@ -137,7 +137,7 @@ hl.gesture({ fingers = 3, direction = "horizontal", action = "workspace" })
 local function exec(keys, cmd) hl.bind(keys, hl.dsp.exec_cmd(cmd)) end
 
 local function floating_tui(keys, class, cmd)
-    exec(keys, "alacritty --class " .. class .. " -e bash -norc -c '" .. cmd .. "'")
+    exec(keys, terminal .. " --class " .. class .. " -e bash -norc -c '" .. cmd .. "'")
 end
 
 -- Media keys
