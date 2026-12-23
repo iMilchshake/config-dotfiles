@@ -1,89 +1,175 @@
-#!/usr/bin/bash 
+#!/usr/bin/bash
 
-# exit on fail
+# script was iteratively developed wth heavy AI assistance. Use at your own risk. I heavily battle tested it tho. 
+
 set -euo pipefail
 
-info()  { printf '\n>>> %s\n' "$*"; }
-warn()  { printf '\n!!! %s\n' "$*" >&2; }
+REPO=$(dirname "$(dirname "$(readlink -f "$0")")")
+CONFIG=$HOME/.config
+FONTS=$HOME/.local/share/fonts
 
-REPO_URL="https://github.com/iMilchshake/config-dotfiles.git"
-REPO_DIR="$HOME/.dotfiles"
+NORDIC_URL=https://github.com/EliverLara/Nordic.git
+NORDIC_COMMIT=be5bda37ba01139650e34238336e58e065d2f406
+NORDIC=$HOME/.themes/Nordic
+QT_THEME=Nordic-Solid   # Nordic but without weird transparency
 
-CFG_SRC="$REPO_DIR/config"
-CFG_DST="$HOME/.config"
+# print the file or setting that is being changed
+title() { printf '\n# %s\n' "${1/#"$HOME"/"~"}"; }
+# print a single change
+item()  { printf -- '- %s\n' "$*"; }
 
-FONTS_SRC="$REPO_DIR/fonts"
-FONTS_DST="$HOME/.local/share/fonts"   # modern per-user path
+# link configs to ~/.config, existing ones are renamed to .bak
+link_configs() {
+  title "$CONFIG"
+  mkdir -p "$CONFIG"
 
-###############################################################################
-clone_repo() {
-  info "Repository target: $REPO_DIR"
-  if [[ ! -e $REPO_DIR ]]; then
-    read -r -p "Clone $REPO_URL into ~/.dotfiles? [Y/n] " ans
-    [[ ${ans:-Y} =~ ^[Yy]$ ]] || { info "Skipped cloning"; return; }
-    git clone --depth=1 "$REPO_URL" "$REPO_DIR"
+  local src dst new=() existing=()
+  for src in "$REPO"/config/*; do
+    dst=$CONFIG/${src##*/}
+    [[ $(readlink "$dst") == "$src" ]] && continue
+    new+=("$src")
+    if [[ -e $dst || -L $dst ]]; then existing+=("$dst"); fi
+  done
+
+  if ((${#new[@]} == 0)); then
+    item "unchanged"
     return
   fi
 
-  warn "$REPO_DIR already exists."
-  printf "Choose action: [o]verwrite  [k]eep  [a]bort : "
-  read -r choice
-  case ${choice:-k} in
-    o|O)
-      info "Overwriting repo..."
-      rm -rf "$REPO_DIR"
-      git clone --depth=1 "$REPO_URL" "$REPO_DIR"
-      ;;
-    k|K)
-      info "Keeping existing repo (no clone)."
-      ;;
-    *)  info "Aborted."; exit 1 ;;
-  esac
-}
-
-###############################################################################
-link_configs() {
-  mkdir -p "$CFG_DST"
-
-  to_replace=()
-  for src in "$CFG_SRC"/*; do
-    name=${src##*/}
-    dst="$CFG_DST/$name"
-
-    if [[ -L $dst && "$(readlink -f "$dst")" == "$src" ]]; then
-      info "$name already linked ⇒ skipped"
-      continue
-    fi
-
-    if [[ -e $dst || -L $dst ]]; then
-      to_replace+=("$dst")
-    fi
-  done
-
-  if ((${#to_replace[@]})); then
-    warn "These paths will be removed and replaced by symlinks:"
-    printf '  %s\n' "${to_replace[@]}"
-    read -r -p "Continue? [Y/n] " ans
-    [[ ${ans:-Y} =~ ^[Yy]$ ]] || { info "Aborted."; exit 1; }
-    for p in "${to_replace[@]}"; do rm -rf "$p"; done
+  if ((${#existing[@]})); then
+    echo "These already exist and will be renamed to <name>.bak:"
+    printf '  %s\n' "${existing[@]##*/}"
+    read -r -p "Continue? [Y/n] " answer
+    [[ ${answer:-y} == [Yy] ]] || exit 1
+    for dst in "${existing[@]}"; do
+      [[ ! -e $dst.bak ]] || { echo "$dst.bak already exists, aborting"; exit 1; }
+    done
+    for dst in "${existing[@]}"; do
+      mv "$dst" "$dst.bak"
+      item "moved existing ${dst##*/} to ${dst##*/}.bak"
+    done
   fi
 
-  info "Linking config directories → $CFG_DST"
-  for src in "$CFG_SRC"/*; do
-    ln -sfn "$src" "$CFG_DST/$(basename "$src")"
+  for src in "${new[@]}"; do
+    ln -s "$src" "$CONFIG/"
+    item "linked ${src##*/}"
   done
 }
 
-###############################################################################
+# copy missing or changed fonts
 install_fonts() {
-  info "Installing fonts to $FONTS_DST (files will be overwritten)"
-  mkdir -p "$FONTS_DST"
-  cp -rT "$FONTS_SRC" "$FONTS_DST"
-  fc-cache -f
+  title "$FONTS"
+  mkdir -p "$FONTS"
+
+  local src name
+  for src in "$REPO"/fonts/*/; do
+    name=$(basename "$src")
+    if diff -rq -x .uuid "$src" "$FONTS/$name" &>/dev/null; then
+      item "$name unchanged"
+    else
+      cp -rT "$src" "$FONTS/$name"
+      item "copied $name"
+    fi
+  done
+  fc-cache
 }
 
-###############################################################################
-clone_repo
+# create file from stdin, unless it already exists
+create() {
+  title "$1"
+  if [[ -e $1 ]]; then
+    item "already exists, skipped"
+  else
+    cat > "$1"
+    item "created"
+  fi
+}
+
+# set a GTK setting using gsettings
+gset() {
+  if [[ $(gsettings get org.gnome.desktop.interface "$1") == "'$2'" ]]; then
+    item "$1 = $2 (unchanged)"
+  else
+    gsettings set org.gnome.desktop.interface "$1" "$2"
+    item "set $1 = $2"
+  fi
+}
+
+# set a GTK setting in ~/.xsettingsd (for i3)
+xsettingsd_set() {
+  local file=$HOME/.xsettingsd
+  if grep -qsxF "$1 \"$2\"" "$file"; then
+    item "$1 = $2 (unchanged)"
+  else
+    touch "$file"
+    sed -i -e "\|^$1 |d" -e '$a\' "$file"   # drop the old value, end with a newline
+    echo "$1 \"$2\"" >> "$file"
+    item "set $1 = $2"
+  fi
+}
+
+# install and apply the Nordic theme for Qt, KDE and GTK apps
+setup_themes() {
+  title "packages"
+  local missing
+  missing=$(pacman -T git kvantum kvantum-qt5 kconfig breeze-icons xdg-desktop-portal-gtk) || true
+  if [[ -z $missing ]]; then
+    item "all installed"
+  else
+    item "missing:" $missing
+    item "sudo is needed to install them with pacman"
+    sudo pacman -S --needed $missing
+  fi
+
+  title "$NORDIC"
+  if [[ $(git -C "$NORDIC" rev-parse HEAD 2>/dev/null) == "$NORDIC_COMMIT" ]]; then
+    item "unchanged"
+  else
+    git init -q "$NORDIC"
+    git -C "$NORDIC" fetch -q --depth=1 "$NORDIC_URL" "$NORDIC_COMMIT"
+    git -C "$NORDIC" checkout -q FETCH_HEAD
+    item "downloaded Nordic theme"
+  fi
+
+  # Qt apps
+  title "$CONFIG/Kvantum/kvantum.kvconfig"
+  mkdir -p "$CONFIG/Kvantum"
+  [[ -d $CONFIG/Kvantum/$QT_THEME ]] || ln -sfn "$NORDIC/kde/kvantum/$QT_THEME" "$CONFIG/Kvantum/"
+  if grep -qsx "theme=$QT_THEME" "$CONFIG/Kvantum/kvantum.kvconfig"; then
+    item "theme = $QT_THEME (unchanged)"
+  else
+    printf '[General]\ntheme=%s\n' "$QT_THEME" > "$CONFIG/Kvantum/kvantum.kvconfig"
+    item "set theme = $QT_THEME"
+  fi
+
+  # KDE apps ignore Kvantum's colors and default to a light scheme outside Plasma
+  title "$CONFIG/kdeglobals"
+  mkdir -p "$HOME/.local/share/color-schemes"
+  ln -sf "$NORDIC/kde/colorschemes/Nordic.colors" "$HOME/.local/share/color-schemes/"
+  if [[ $(kreadconfig6 --file kdeglobals --group UiSettings --key ColorScheme) == Nordic ]]; then
+    item "ColorScheme = Nordic (unchanged)"
+  else
+    kwriteconfig6 --file kdeglobals --group UiSettings --key ColorScheme Nordic
+    item "set ColorScheme = Nordic"
+  fi
+
+  # GTK apps
+  title "gsettings org.gnome.desktop.interface"
+  gset gtk-theme Nordic
+  gset icon-theme breeze-dark
+  gset color-scheme prefer-dark
+
+  # i3 only, Hyprland uses gsettings and hyprland.lua
+  title "$HOME/.xsettingsd"
+  xsettingsd_set Net/ThemeName Nordic
+  xsettingsd_set Net/IconThemeName breeze-dark
+  create "$HOME/.xprofile" << 'EOF'
+export QT_STYLE_OVERRIDE=kvantum
+export EDITOR=nvim
+export VISUAL=nvim
+EOF
+}
+
 link_configs
 install_fonts
-info "All done."
+setup_themes
