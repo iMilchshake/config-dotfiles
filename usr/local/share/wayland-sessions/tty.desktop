@@ -1,0 +1,5 @@
+[Desktop Entry]
+Name=TTY
+Comment=Plain fish shell without a graphical session
+Exec=fish
+Type=Application

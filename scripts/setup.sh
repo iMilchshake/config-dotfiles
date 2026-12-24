@@ -170,6 +170,36 @@ export VISUAL=nvim
 EOF
 }
 
+# copy a file from the repo to the same path under /, existing ones are kept as <name>.~N~
+install_system_file() {
+  title "$1"
+  if cmp -s "$REPO$1" "$1"; then
+    item "unchanged"
+  else
+    item "sudo is needed to install it, an existing one is kept as ${1##*/}.~N~"
+    sudo install -Dm644 --backup=numbered "$REPO$1" "$1"
+    item "installed"
+  fi
+}
+
+# install the greetd config and TTY session, only if tuigreet is installed (it's optional)
+setup_greetd() {
+  if ! pacman -T greetd greetd-tuigreet > /dev/null; then
+    title "greetd"
+    item "greetd / tuigreet not installed, skipped"
+    return
+  fi
+
+  # changes take effect after a reboot
+  install_system_file /usr/local/share/wayland-sessions/tty.desktop
+  install_system_file /etc/greetd/config.toml
+
+  if ! systemctl is-enabled -q greetd 2>/dev/null; then
+    item "greetd is not enabled, run: sudo systemctl enable greetd"
+  fi
+}
+
 link_configs
 install_fonts
 setup_themes
+setup_greetd
