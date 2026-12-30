@@ -29,6 +29,7 @@ alacritty
 kitty
 firefox
 keepassxc
+loupe
 mpv
 okular
 pavucontrol
