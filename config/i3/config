@@ -6,7 +6,6 @@ include keybinds.conf
 include floating.conf
 
 include layout.conf
-include layout_pc.conf
 
 include workspaces.conf
 

@@ -21,4 +21,4 @@ function ranger
         exit
     end
 end
-export PATH="$HOME/.local/bin:$PATH"
+fish_add_path --path ~/.local/bin
