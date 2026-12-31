@@ -11,6 +11,7 @@ fish
 neovim
 tmux
 btop
+bluetui
 lazygit
 ranger
 ripgrep
