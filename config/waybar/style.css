@@ -83,6 +83,7 @@ button:hover {
 #memory,
 #power-profiles-daemon,
 #idle_inhibitor,
+#custom-rotate,
 #custom-notification {
   padding: 0 6px;
   border-radius: 4px;
@@ -99,6 +100,7 @@ button:hover {
 /* Same width for all icon buttons, the glyphs differ */
 #power-profiles-daemon,
 #idle_inhibitor,
+#custom-rotate,
 #custom-notification {
   min-width: 16px;
 }
@@ -169,6 +171,7 @@ button:hover {
   color: rgba(236, 239, 244, 0.4);
 }
 
+#custom-rotate.rotated,
 #idle_inhibitor.activated {
   background-color: #88c0d0;
   color: #2e3440;

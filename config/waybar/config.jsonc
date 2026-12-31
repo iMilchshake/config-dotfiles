@@ -24,7 +24,7 @@
   },
   "group/controls": {
     "orientation": "horizontal",
-    "modules": ["power-profiles-daemon", "custom/notification", "idle_inhibitor"]
+    "modules": ["power-profiles-daemon", "custom/notification", "idle_inhibitor", "custom/rotate"]
   },
 
   "hyprland/workspaces": {
@@ -209,6 +209,15 @@
       "activated": "󰈈",
       "deactivated": "󰈉"
     }
+  },
+  // Temporary: rotate the screen, only on the yoga
+  "custom/rotate": {
+    "exec-if": "grep -qx yoga /etc/hostname",
+    "exec": "~/.config/waybar/scripts/rotate.sh status",
+    "return-type": "json",
+    "interval": 5, // notices when a config reload resets the rotation
+    "signal": 8,
+    "on-click": "~/.config/waybar/scripts/rotate.sh"
   },
   "tray": {
     "spacing": 12
