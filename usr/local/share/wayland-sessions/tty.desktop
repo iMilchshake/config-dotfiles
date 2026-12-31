@@ -1,0 +1,6 @@
+[Desktop Entry]
+Name=TTY
+Comment=Plain fish shell without a graphical session
+# the session wrapper sends output to the journal, so reattach the terminal
+Exec=sh -c "exec fish </dev/tty >/dev/tty 2>&1"
+Type=Application

@@ -1,0 +1,7 @@
+[terminal]
+vt = 1
+
+[default_session]
+# the session wrapper sends startup logs to the journal instead of the screen
+command = "tuigreet --time --asterisks --remember --remember-user-session --sessions /usr/share/wayland-sessions:/usr/local/share/wayland-sessions --xsessions /usr/share/xsessions --session-wrapper 'systemd-cat -t session'"
+user = "greeter"

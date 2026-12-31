@@ -5,7 +5,7 @@ if ! command -v pacman &> /dev/null; then
     exit 1
 fi
 
-input_file="./pkglist.txt"
+input_file="$(dirname "$(readlink -f "$0")")/pkglist.txt"
 temp_file=$(mktemp)
 cp "$input_file" "$temp_file"
 ${EDITOR:-nano} "$temp_file"

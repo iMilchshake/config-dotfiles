@@ -10,6 +10,7 @@ if status is-interactive
     export PATH="$HOME/.cargo/bin:$PATH"
     alias qs="ranger /home/tobi/data/quickshare"
     alias bm="~/scripts/bashmount"
+    type -q eza; and alias ls="eza" # only if installed
 end
 
 # quit ranger when already inside a shell instead of opening a nested instance
@@ -20,3 +21,4 @@ function ranger
         exit
     end
 end
+export PATH="$HOME/.local/bin:$PATH"

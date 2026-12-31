@@ -181,7 +181,7 @@ exec(mod .. " + SHIFT + s", [[hyprpicker -r -z & sleep 0.1; grim -g "$(slurp -d)
 
 floating_tui(mod .. " + a", "floating_term", "ncpamixer -t o")
 floating_tui(mod .. " + t", "floating_term_l", "btop")
-floating_tui(mod .. " + b", "floating_term", "bluetuith")
+floating_tui(mod .. " + b", "floating_term", "bluetui")
 floating_tui(mod .. " + g", "floating_term_l", "glances")
 floating_tui(mod .. " + n", "floating_term", "nmtui")
 
