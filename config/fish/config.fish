@@ -20,3 +20,4 @@ function ranger
         exit
     end
 end
+fish_add_path --path ~/.local/bin
