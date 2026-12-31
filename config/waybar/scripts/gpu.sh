@@ -14,5 +14,5 @@ used=$(cat "$dir/mem_info_vram_used")
 total=$(cat "$dir/mem_info_vram_total")
 
 awk -v b="$busy" -v u="$used" -v t="$total" 'BEGIN {
-  printf "{\"text\":\"GPU %d%%\",\"tooltip\":\"GPU load %d%%\\nVRAM %.1f / %.1f GiB\"}\n", b, b, u / 2^30, t / 2^30
+  printf "{\"text\":\"<span alpha=\\\"60%%\\\">GPU</span> %d%%\",\"tooltip\":\"GPU load %d%%\\nVRAM %.1f / %.1f GiB\"}\n", b, b, u / 2^30, t / 2^30
 }'

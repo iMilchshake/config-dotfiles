@@ -5,18 +5,27 @@
   "modules-left": ["hyprland/workspaces", "hyprland/submap"],
   "modules-center": ["clock#time"],
   "modules-right": [
-    "bluetooth",
-    "pulseaudio",
-    "group/cpustats",
-    "group/gpustats",
-    "memory",
-    "power-profiles-daemon",
+    "group/connections",
+    "group/system",
     "battery",
-    "clock#date",
-    "custom/notification",
-    "idle_inhibitor",
-    "tray"
+    "group/controls",
+    "tray",
+    "clock#date"
   ],
+
+  // Each group is one pill, see style.css
+  "group/connections": {
+    "orientation": "horizontal",
+    "modules": ["bluetooth", "pulseaudio"]
+  },
+  "group/system": {
+    "orientation": "horizontal",
+    "modules": ["cpu", "custom/cputemp", "custom/gpu", "custom/gputemp", "memory"]
+  },
+  "group/controls": {
+    "orientation": "horizontal",
+    "modules": ["power-profiles-daemon", "custom/notification", "idle_inhibitor"]
+  },
 
   "hyprland/workspaces": {
     "all-outputs": false,
@@ -98,13 +107,12 @@
     "tooltip": false
   },
   "bluetooth": {
-    "format": "󰂯",
-    "format-disabled": "󰂲",
-    "format-off": "󰂲",
-    "format-connected": "󰂱 {device_alias}",
-    "format-connected-battery": "󰂱 {device_alias} {device_battery_percentage}%",
+    "format": "", // hidden unless connected
+    "format-connected": "󰂱",
+    "format-connected-battery": "󰂱 {device_battery_percentage}%",
     "tooltip-format-connected": "{device_enumerate}",
-    "tooltip-format-enumerate-connected": "{device_alias}"
+    "tooltip-format-enumerate-connected": "{device_alias}",
+    "tooltip-format-enumerate-connected-battery": "{device_alias} {device_battery_percentage}%"
   },
   "pulseaudio": {
     "format": "{icon} {volume}%",
@@ -119,20 +127,12 @@
     "on-click-right": "pavucontrol -t 3"
   },
   "memory": {
-    "format": "MEM {percentage}%",
+    "format": "<span alpha='60%'>MEM</span> {used:0.1f} GB",
     "interval": 10,
-    "tooltip-format": "RAM {used:0.1f} / {total:0.1f} GiB\nSwap {swapUsed:0.1f} / {swapTotal:0.1f} GiB"
-  },
-  "group/cpustats": {
-    "orientation": "horizontal",
-    "modules": ["cpu", "custom/cputemp"]
-  },
-  "group/gpustats": {
-    "orientation": "horizontal",
-    "modules": ["custom/gpu", "custom/gputemp"]
+    "tooltip-format": "RAM {used:0.1f} / {total:0.1f} GiB ({percentage}%)\nSwap {swapUsed:0.1f} / {swapTotal:0.1f} GiB"
   },
   "cpu": {
-    "format": "CPU {usage}%",
+    "format": "<span alpha='60%'>CPU</span> {usage}%",
     "interval": 5,
     "tooltip": true
   },
@@ -211,6 +211,6 @@
     }
   },
   "tray": {
-    "spacing": 6
+    "spacing": 12
   }
 }

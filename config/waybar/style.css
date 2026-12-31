@@ -53,55 +53,76 @@ button:hover {
   color: #2e3440;
 }
 
+/* Colors: grey = normal, light blue = active, yellow = warning, red = critical.
+   Filled = a mode is on, underline = connected */
+
+/* Spacing: 8px between pills, 10px from a pill's edge to its content, 12px between modules in a pill */
+#connections,
+#system,
+#battery,
+#controls,
+#tray {
+  margin: 3px 4px;
+  border-radius: 4px;
+  background-color: #3b4252;
+}
+
+#connections,
+#system,
+#controls {
+  padding: 0 4px;
+}
+
 #clock,
 #bluetooth,
 #pulseaudio,
+#cpu,
+#custom-cputemp,
+#custom-gpu,
+#custom-gputemp,
 #memory,
 #power-profiles-daemon,
-#battery,
 #idle_inhibitor,
-#custom-notification,
-#tray,
-#submap {
-  padding: 0 10px;
-  margin: 3px 2px;
+#custom-notification {
+  padding: 0 6px;
   border-radius: 4px;
   color: #eceff4;
+}
+
+/* Pills with a single module */
+#battery,
+#tray {
+  padding: 0 10px;
+  color: #eceff4;
+}
+
+/* Same width for all icon buttons, the glyphs differ */
+#power-profiles-daemon,
+#idle_inhibitor,
+#custom-notification {
+  min-width: 16px;
 }
 
 #workspaces {
   margin: 3px 2px;
 }
 
-#clock {
-  background-color: #5e81ac;
+#clock.time {
+  padding: 0 4px;
+  font-weight: bold;
 }
 
-#bluetooth {
-  background-color: #3b4252;
-}
-
-#bluetooth.off,
-#bluetooth.disabled {
-  color: #4c566a;
-}
-
-#pulseaudio {
-  background-color: #88c0d0;
-  color: #2e3440;
+#clock.date {
+  padding: 0 4px;
 }
 
 #pulseaudio.muted {
-  background-color: #4c566a;
-  color: #d8dee9;
+  color: rgba(236, 239, 244, 0.4);
 }
 
-#memory {
-  background-color: #434c5e;
-}
-
-#power-profiles-daemon {
-  background-color: #3b4252;
+#bluetooth.connected {
+  border-radius: 0;
+  box-shadow: inset 0 -2px #88c0d0;
 }
 
 #power-profiles-daemon.performance {
@@ -112,10 +133,6 @@ button:hover {
   color: #a3be8c;
 }
 
-#battery {
-  background-color: #3b4252;
-}
-
 #battery.warning {
   color: #ebcb8b;
 }
@@ -124,49 +141,15 @@ button:hover {
   color: #bf616a;
 }
 
-#cpustats {
-  margin: 3px 2px;
-  border-radius: 4px;
-  background-color: #3b4252;
-  color: #eceff4;
-}
-
-/* The GPU pill is drawn by its children so a hidden GPU leaves nothing behind */
-#gpustats {
-  margin: 0;
-}
-
-#custom-gpu,
-#custom-gputemp {
-  background-color: #3b4252;
-  color: #eceff4;
-}
-
-#custom-gpu {
-  margin: 3px 0 3px 2px;
-  border-radius: 4px 0 0 4px;
-}
-
-#custom-gputemp {
-  margin: 3px 2px 3px 0;
-  border-radius: 0 4px 4px 0;
-}
-
-#cpu,
-#custom-cputemp {
-  margin: 0;
-  background-color: transparent;
-  color: #eceff4;
-}
-
+/* Temperatures sit close to their load */
 #cpu,
 #custom-gpu {
-  padding: 0 4px 0 10px;
+  padding-right: 4px;
 }
 
 #custom-cputemp,
 #custom-gputemp {
-  padding: 0 10px 0 4px;
+  padding-left: 4px;
 }
 
 #custom-cputemp.critical,
@@ -174,15 +157,8 @@ button:hover {
   color: #bf616a;
 }
 
-#idle_inhibitor,
-#custom-notification {
-  background-color: #3b4252;
-}
-
 #custom-notification.notification,
-#custom-notification.dnd-notification,
-#custom-notification.inhibited-notification,
-#custom-notification.dnd-inhibited-notification {
+#custom-notification.inhibited-notification {
   color: #88c0d0;
 }
 
@@ -190,16 +166,12 @@ button:hover {
 #custom-notification.dnd-notification,
 #custom-notification.dnd-inhibited-none,
 #custom-notification.dnd-inhibited-notification {
-  color: #ebcb8b;
+  color: rgba(236, 239, 244, 0.4);
 }
 
 #idle_inhibitor.activated {
-  background-color: #ebcb8b;
+  background-color: #88c0d0;
   color: #2e3440;
-}
-
-#tray {
-  background-color: #434c5e;
 }
 
 #tray > .needs-attention {
@@ -208,6 +180,9 @@ button:hover {
 }
 
 #submap {
+  padding: 0 10px;
+  margin: 3px 2px;
+  border-radius: 4px;
   background-color: #d08770;
   color: #2e3440;
 }
