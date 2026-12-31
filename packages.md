@@ -10,7 +10,7 @@
 - `thunar` + plugins: file manager
 - `gvfs`: show/mount USB sticks (also in thunar)
 - `xarchiver`: gui for archive handling, also used by thunar
-- `okular` (PDF), `mpv` (video), `keepassxc` (passwords), `syncthing` (file sync)
+- `okular` (PDF), `loupe` (images), `mpv` (video), `keepassxc` (passwords), `syncthing` (file sync)
 
 ### Hyprland
 - `hypridle` (idle handling), `hyprlock` (lock screen)
@@ -27,6 +27,7 @@
 - `gnome-keyring`: Secret Service for apps that store passwords
 - `xdg-desktop-portal-hyprland`, `xdg-desktop-portal-gtk`: screen sharing, screenshots and file pickers for apps
 - `network-manager-applet` (network tray icon), `pavucontrol` (audio settings)
+- `bluetui`: manage bluetooth devices (`mod+b`)
 - `brightnessctl` (brightness keys), `playerctl` (media keys)
 - `power-profiles-daemon`: power profile switcher in waybar
 
